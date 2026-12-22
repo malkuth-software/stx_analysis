@@ -1,0 +1,244 @@
+{
+  "counts": {
+    "functions": 117866,
+    "sites": 11736409,
+    "blocks": 1853216,
+    "distinct_analyzed_sites": 6534492,
+    "windows": 454127,
+    "analyzed_sites": 6544096,
+    "inputs": 891
+  },
+  "kinds": {
+    "address": 2029329,
+    "barrier": 1416062,
+    "store": 947216,
+    "load": 1971788,
+    "transform": 3032602,
+    "predicate": 967884,
+    "jump": 754428,
+    "select": 98459,
+    "phi": 460882,
+    "multiply": 38448,
+    "divide": 5685,
+    "assume": 13626
+  },
+  "minimum": 8,
+  "window": 512,
+  "functions_with_metric": {
+    "span": 82046,
+    "operand_load_depth": 80061,
+    "predicate_load_depth": 65553,
+    "predicate_ready": 67376,
+    "peak_live_values": 81980
+  },
+  "maxima": {
+    "span": [
+      {
+        "value": 2304,
+        "unit": "Sema.cpp",
+        "start": 1329,
+        "span": 2304,
+        "barriers": 128
+      },
+      {
+        "value": 1513,
+        "unit": "TargetInfo.cpp",
+        "start": 0,
+        "span": 1513,
+        "barriers": 84
+      },
+      {
+        "value": 1513,
+        "unit": "AMDGPU.cpp",
+        "start": 0,
+        "span": 1513,
+        "barriers": 84
+      },
+      {
+        "value": 1513,
+        "unit": "ARC.cpp",
+        "start": 0,
+        "span": 1513,
+        "barriers": 84
+      },
+      {
+        "value": 1513,
+        "unit": "AArch64.cpp",
+        "start": 0,
+        "span": 1513,
+        "barriers": 84
+      }
+    ],
+    "operand_load_depth": [
+      {
+        "value": 11,
+        "unit": "IteratorModeling.cpp",
+        "start": 92,
+        "span": 109,
+        "barriers": 0
+      },
+      {
+        "value": 10,
+        "unit": "BitwiseShiftChecker.cpp",
+        "start": 0,
+        "span": 143,
+        "barriers": 5
+      },
+      {
+        "value": 9,
+        "unit": "CGClass.cpp",
+        "start": 0,
+        "span": 92,
+        "barriers": 3
+      },
+      {
+        "value": 9,
+        "unit": "CGOpenMPRuntime.cpp",
+        "start": 1834,
+        "span": 90,
+        "barriers": 0
+      },
+      {
+        "value": 9,
+        "unit": "WebAssembly.cpp",
+        "start": 985,
+        "span": 133,
+        "barriers": 9
+      }
+    ],
+    "predicate_load_depth": [
+      {
+        "value": 11,
+        "unit": "IteratorModeling.cpp",
+        "start": 92,
+        "span": 109,
+        "barriers": 0
+      },
+      {
+        "value": 10,
+        "unit": "BitwiseShiftChecker.cpp",
+        "start": 0,
+        "span": 143,
+        "barriers": 5
+      },
+      {
+        "value": 9,
+        "unit": "CGClass.cpp",
+        "start": 0,
+        "span": 92,
+        "barriers": 3
+      },
+      {
+        "value": 9,
+        "unit": "CGOpenMPRuntime.cpp",
+        "start": 1834,
+        "span": 90,
+        "barriers": 0
+      },
+      {
+        "value": 9,
+        "unit": "WebAssembly.cpp",
+        "start": 985,
+        "span": 133,
+        "barriers": 9
+      }
+    ],
+    "predicate_ready": [
+      {
+        "value": 1200,
+        "unit": "ASTWriter.cpp",
+        "start": 3049,
+        "span": 1213,
+        "barriers": 1
+      },
+      {
+        "value": 1110,
+        "unit": "CompilerInvocation.cpp",
+        "start": 1266,
+        "span": 1110,
+        "barriers": 4
+      },
+      {
+        "value": 785,
+        "unit": "InitPreprocessor.cpp",
+        "start": 4442,
+        "span": 785,
+        "barriers": 153
+      },
+      {
+        "value": 775,
+        "unit": "ASTReaderDecl.cpp",
+        "start": 306,
+        "span": 775,
+        "barriers": 0
+      },
+      {
+        "value": 747,
+        "unit": "StdLibraryFunctionsChecker.cpp",
+        "start": 8200,
+        "span": 747,
+        "barriers": 263
+      }
+    ],
+    "peak_live_values": [
+      {
+        "value": 69,
+        "unit": "SemaObjCProperty.cpp",
+        "start": 1309,
+        "span": 29,
+        "barriers": 0
+      },
+      {
+        "value": 69,
+        "unit": "CGNonTrivialStruct.cpp",
+        "start": 73,
+        "span": 31,
+        "barriers": 0
+      },
+      {
+        "value": 69,
+        "unit": "CGNonTrivialStruct.cpp",
+        "start": 72,
+        "span": 31,
+        "barriers": 0
+      },
+      {
+        "value": 69,
+        "unit": "CGNonTrivialStruct.cpp",
+        "start": 71,
+        "span": 31,
+        "barriers": 0
+      },
+      {
+        "value": 69,
+        "unit": "CGNonTrivialStruct.cpp",
+        "start": 71,
+        "span": 31,
+        "barriers": 0
+      }
+    ]
+  },
+  "calls": {
+    "format": "stx.repeated.1",
+    "inputs": 891,
+    "depth": 2,
+    "roots": 136854,
+    "truncated": 11,
+    "candidates": 58390,
+    "matched": 58390
+  },
+  "phases_us": {
+    "ExecuteCompiler": 2029354304,
+    "Frontend": 1649392109,
+    "Source": 1126859214,
+    "ParseDeclarationOrFunctionDefinition": 876375382,
+    "ParseClass": 848227904,
+    "InstantiateFunction": 479283056,
+    "InstantiateClass": 436288298,
+    "PerformPendingInstantiations": 387131437,
+    "Backend": 323351209,
+    "Optimizer": 323055556,
+    "ModuleInlinerWrapperPass": 238061038,
+    "ModuleToPostOrderCGSCCPassAdaptor": 235993670
+  }
+}

@@ -1,5 +1,0 @@
-run,mode,units,workers,pch_count,covered,pch_ns,total_ns,bad_objects,diagnostics,changed_logs,failed
-0,A,704,4,0,0,0,353360371083,0,0,0,0
-1,B,704,4,2,689,5164915417,274684442042,0,0,0,0
-2,B,704,4,2,689,1983805291,275311731375,0,0,0,0
-3,A,704,4,0,0,0,334917951250,0,0,0,0

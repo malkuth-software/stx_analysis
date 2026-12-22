@@ -1,4 +1,4 @@
-"""Keep macro knowledge, architecture ceilings and machine placement separate."""
+"""Check the data, pressure and downstream context of a local cut."""
 import random
 import sys
 from pathlib import Path
@@ -7,9 +7,6 @@ import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from stx.graph import LATENCY
 from stx.context import context,evaluate
-from stx.placement import place,validate
-from stx.resources import CONTRACTS,occupancy
-from stx.inventory import cost
 
 
 def node(k,parents=(),**extra):
@@ -29,19 +26,6 @@ def decision(which):
 
 
 class BoundaryTests(unittest.TestCase):
-    def test_decision_changes_without_local_change(self):
-        for mode in CONTRACTS:
-            for which in [0,1]:
-                g=decision(which)
-                facts=context(g,0,2)
-                plan=place(facts,mode)
-                self.assertEqual(plan['order'],[which,1-which])
-                self.assertEqual(facts['rows'][which]['next_address']['object'],'table')
-                self.assertEqual(facts['rows'][which]['next_predicate']['event'],4)
-                self.assertIsNone(facts['rows'][1-which]['next_address'])
-                self.assertEqual(evaluate(facts,plan['local_starts'][::-1]),plan['finish']+1)
-                self.assertFalse(facts['evidence']['permission_to_reorder'])
-
     def test_exact_external_transfer(self):
         rng=random.Random(1023)
         for _ in range(300):
@@ -72,48 +56,13 @@ class BoundaryTests(unittest.TestCase):
         data['nodes'][2]['arguments']=list(range(5))
         facts=context(data,1,2)
         self.assertEqual(facts['live_through'],[0])
-        self.assertEqual(place(facts,'arm64')['status'],'fits')
-        limited=place(facts,'x86_64')
-        self.assertEqual(limited['status'],'pressure')
-        self.assertEqual(limited['pressure']['peak'],dict(integer=2,vector=5))
-        self.assertNotIn('order',limited)
-        self.assertEqual(place(facts,'arm64',limits=dict(integer=1))['status'],'pressure')
+        self.assertEqual(len(facts['inventory']['live_in']),6)
+        self.assertEqual(facts['rows'][0]['entry']['total'],1)
 
-    def test_unknown_history(self):
-        g=decision(0)
-        g['closed_call']=False
-        self.assertEqual(place(context(g,0,2),'x86_64')['status'],'unknown')
-        with self.assertRaises(ValueError):
-            place(context(g,0,2,32),'x86_64')
-        with self.assertRaises(ValueError):
-            place(context(g,0,2),'host')
-
-    def test_service_limits(self):
-        rows=[node('load'),node('load'),node('store'),node('store')]
-        f=context(graph(rows),0,len(rows))
-        for arch in CONTRACTS:
-            plan=place(f,arch)
-            self.assertEqual(plan['status'],'fits')
-            self.assertNotEqual(plan['local_starts'][2],plan['local_starts'][3])
-            with self.assertRaises(ValueError): validate(f,arch,[0,1,2,3],[0,0,0,0])
-        self.assertNotEqual(place(f,'arm64')['finish'],place(f,'x86_64')['finish'])
-
-    def test_exact_limit_and_one_more(self):
-        for arch,contract in CONTRACTS.items():
-            for name,cap in [('integer',contract.integer_live),('vector',contract.vector_live)]:
-                inputs={str(k):name for k in range(cap)}
-                reads=[dict(reads=['0'],result='r',bank=name,exported=True)]
-                self.assertTrue(occupancy(arch,reads,[0],inputs)['fits'])
-                reads[0]['retain']=['0']
-                failure=occupancy(arch,reads,[0],inputs,capacity={name:50})
-                self.assertFalse(failure['fits'])
-                self.assertEqual(failure['excess'][name],1)
-                self.assertEqual(failure['available'][name],cap)
-
-    def test_resources_are_fixed(self):
-        self.assertEqual(set(CONTRACTS),{'arm64','x86_64'})
-        for mode in CONTRACTS:
-            f=context(decision(0),0,2)
-            self.assertEqual(place(f,mode),place(f,mode))
-            f['inventory']['operations'][0]['bank']['bits']=512
-            self.assertFalse(cost(f['inventory'],mode,[0,1])['eligible'])
+    def test_evidence_for_equivalent_pairs(self):
+        for first in [0,1]:
+            facts=context(decision(first),0,2)
+            self.assertTrue(facts['rows'][first]['next_address'])
+            self.assertTrue(facts['rows'][first]['next_predicate'])
+            self.assertIsNone(facts['rows'][1-first]['next_address'])
+            self.assertFalse(facts['evidence']['permission_to_reorder'])

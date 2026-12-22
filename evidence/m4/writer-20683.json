@@ -1,0 +1,82 @@
+{
+  "block": 12,
+  "closed": false,
+  "function": "_ZN12_GLOBAL__N_115OMPClauseWriter18VisitOMPFromClauseEPN5clang13OMPFromClauseE",
+  "id": 20683,
+  "live_out": 7,
+  "sites": 23,
+  "scope": "isolated basic block",
+  "root": 20683,
+  "semantic_permission": false,
+  "anchor": [
+    8,
+    "call",
+    150,
+    20,
+    "_ZN5clang9ASTWriter17AddSourceLocationENS_14SourceLocationERN4llvm15SmallVectorImplIyEE"
+  ],
+  "destination_gap": 12,
+  "current": {
+    "id": 20683,
+    "architecture": "arm64",
+    "sites": 24,
+    "anchors": 1,
+    "finish": 51,
+    "invocations": 1,
+    "unknown_calls": 1,
+    "transform": 12,
+    "transport": 72,
+    "decision": 1,
+    "call_overhead": 0,
+    "opaque": 1,
+    "loads": 9,
+    "stores": 0,
+    "local_peak": [
+      8,
+      0,
+      0
+    ],
+    "register_budget": [
+      8,
+      8
+    ],
+    "local_wait": 50,
+    "operand_wait": 34,
+    "capacity_wait": 7,
+    "control_wait": 1,
+    "memory_order_wait": 0,
+    "drain_wait": 8,
+    "terminal_wait": 0,
+    "index_bytes": 3204,
+    "construction_visits": 0
+  },
+  "limits": {
+    "first_gap": 8,
+    "last_gap": 12
+  },
+  "price": {
+    "status": "priced",
+    "basis": "fixed terms cancel",
+    "before": 51,
+    "after": 50,
+    "delta": -1,
+    "visits": 1,
+    "unknown_calls": 1,
+    "carried_before": [
+      2,
+      0,
+      0
+    ],
+    "carried_after": [
+      4,
+      0,
+      0
+    ],
+    "caller_peak": [
+      8,
+      0,
+      0
+    ],
+    "within_known_budget": true
+  }
+}

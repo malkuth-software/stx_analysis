@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Service time · STX</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f5f6f1,#101616);--sheet:light-dark(#fff,#172020);--ink:light-dark(#172723,#edf5ed);--muted:light-dark(#516761,#abc0b9);--rule:light-dark(#d4ded8,#354945);--win:light-dark(#076f54,#70e0bc);--loss:light-dark(#a43b1b,#ffad84);--bed:light-dark(#e1e8e2,#304544);--focus:light-dark(#e6f3eb,#1f3732);--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}main{max-width:1050px;margin:auto;padding:0 clamp(14px,4vw,42px) 32px}header,.top,.step,.legend,footer,.answer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}header{font:12px var(--mono);padding:21px 0;border-bottom:1px solid var(--rule);letter-spacing:.04em}
+header b{font-weight:650;letter-spacing:.08em}.top{padding:26px 0 7px}h1,p,h2{margin:0;overflow-wrap:anywhere}h1{font-size:clamp(22px,3.4vw,36px);font-weight:560;line-height:1.17;letter-spacing:-.04em}h2{font-size:17px;line-height:1.4;font-weight:570;letter-spacing:-.015em}.muted,small,.legend,footer{font-size:13px;color:var(--muted)}.controls{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;margin:20px 0;padding:17px 20px}.step label{font-weight:520}.step output{font:14px var(--mono)}input{accent-color:var(--win);width:100%;margin:12px 0 4px}.buttons{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:transparent;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--win);outline-offset:2px}.buttons button{border:1px solid var(--rule);border-radius:6px;min-width:42px;font:13px var(--mono);padding:6px 11px}.buttons button[aria-pressed=true]{background:var(--ink);color:var(--paper)}button:hover{background:var(--focus)}.heading,.site{display:grid;grid-template-columns:minmax(110px,1.18fr) minmax(85px,1.75fr) minmax(72px,.66fr) minmax(60px,.53fr);gap:16px;align-items:center;text-align:left}.heading{color:var(--muted);font-size:12px;padding:0 14px 8px}.site{width:100%;border:0;border-top:1px solid var(--rule);padding:11px 14px}.site[aria-pressed=true]{background:var(--focus)}.where{display:flex;flex-wrap:wrap;column-gap:10px;align-items:baseline;overflow-wrap:anywhere}.where b,.money,.delta{font:14px var(--mono)}.where b{min-width:36px}.where small{overflow-wrap:anywhere}.site[aria-pressed=true] .where b{font-weight:bold;text-decoration:underline;text-underline-offset:4px}.track{display:block;background:var(--bed);height:12px;border-radius:2px;overflow:hidden}.fill{display:block;height:100%;background:currentColor}.money,.delta,.right{text-align:right}.delta{font-weight:600}.legend{justify-content:start;gap:22px;padding:12px 14px;border-top:1px solid var(--rule)}.key{display:inline-block;width:18px;height:8px;vertical-align:middle;background:var(--bed);margin-right:6px}.answer{margin:18px 0;border-top:1px solid var(--rule);padding-top:19px;align-items:flex-start}.answer>div{min-width:0;flex:1 1 250px}.answer output{display:block;font-size:clamp(23px,3.5vw,34px);font-weight:520;letter-spacing:-.035em}footer{border-top:1px solid var(--rule);padding-top:17px}details{width:100%;min-width:0}summary{cursor:pointer}details p{font:12px/1.6 var(--mono);padding-top:8px}
+@media(max-width:580px){.site,.heading{grid-template-columns:minmax(50px,1fr) 83px 55px;gap:7px;padding:10px 4px}.site .track{grid-column:1/-1;grid-row:2;height:8px}.site .money{grid-column:2;grid-row:1}.site .delta{grid-column:3;grid-row:1}.heading span:nth-child(2){display:none}.controls{padding:12px}.legend{gap:10px;padding:10px 0}.buttons button{min-width:38px;padding:7px 9px}.where small{font-size:12px}.answer{gap:14px}.top{padding-top:20px}}
+@media(pointer:coarse){.buttons button,input{min-height:44px;min-width:44px}}
+</style>
+<main>
+<header><b>STX ANALYSIS　/　PRIRODA</b><span id="arch"></span></header>
+<div class="top"><h1 id="title"></h1></div>
+<p class="muted" id="scope"></p>
+<div class="controls">
+<div class="step"><label for="duration">Change one service at a time</label><output id="amount"></output></div>
+<input id="duration" type="range" min="1" max="128" step="1">
+<div class="step"><div class="buttons" id="presets"></div><small>All rows start from the same baseline.</small></div>
+</div>
+<div class="heading"><span id="column"></span><span>Effect on root completion</span><span class="right">Root cost</span><span class="right">Delta</span></div>
+<div id="list"></div>
+<div class="legend"><span><i id="solid" class="key"></i>Exposed</span><span><i class="key"></i>Absorbed by other work</span><span id="scale"></span></div>
+<section class="answer" aria-live="polite">
+<div><h2 id="event"></h2><output id="change"></output><p id="effect" class="muted"></p></div>
+<div><h2>Local timing</h2><p id="limits"></p><p id="why" class="muted"></p></div>
+</section>
+<footer><p id="terms"></p><details><summary>Identity and assumptions</summary><p id="source"></p></details></footer>
+</main>
+<script id="data" type="application/json">ANCHOR_DATA</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id),d=JSON.parse(by('data').textContent);
+const rows=d.independent_changes,original=rows[0].old;
+let selected=0;
+const number=n=>n.toLocaleString('en-US'),signed=n=>(n>0?'+':'')+number(n);
+const color=n=>n===0?'var(--muted)':n<0?'var(--win)':'var(--loss)';
+const range=by('duration');
+range.value=rows[0].new;
+by('title').textContent=document.title=d.title;
+by('arch').textContent=d.architecture+' · '+(d.closed?'function':'block')+' '+d.body;
+by('scope').textContent=rows.length+' sites · '+rows[0].visits+' visits per site · root cost '+number(d.root_before)+' model units';
+by('column').textContent=d.kind+' · site / source';
+by('terms').textContent=(d.unknown_calls?'Unknown service charges stay fixed. ':'')+'Prices use the recorded order and stated path assumptions. The units are relative. Check actual runtime separately.';
+by('source').textContent='Root '+d.root+'  '+d.parent+'  /  Body '+d.body+'  '+d.symbol+'  /  '+(d.paths.length?d.paths.map(r=>r[0]+' ['+r[1]+']').join(', '):'No explicit path.');
+function element(name,where,style,value){
+ const item=document.createElement(name);item.className=style;
+ if(value!==undefined)item.textContent=value;where.append(item);return item;
+}
+const presets=[...new Set([1,2,original,32,128])].sort((a,b)=>a-b).map(n=>{
+ const button=element('button',by('presets'),'',n===original?'Base '+n:String(n));
+ button.onclick=()=>{range.value=n;update()};
+ return {button,n};
+});
+const view=rows.map((r,i)=>{
+ const node=element('button',by('list'),'site');
+ const label=element('span',node,'where');
+ element('b',label,'','#'+r.site);
+ element('small',label,'',r.line?(r.file||'line')+' '+r.line:'block '+r.block);
+ const track=element('span',node,'track');track.setAttribute('aria-hidden','true');
+ const fill=element('span',track,'fill');
+ const cost=element('span',node,'money'),delta=element('span',node,'delta');
+ node.onclick=()=>{selected=i;update()};
+ return {node,fill,cost,delta};
+});
+function update(){
+ const t=Number(range.value);
+ by('amount').textContent=original+' → '+t+' units';
+ for(const entry of presets)entry.button.setAttribute('aria-pressed',String(entry.n===t));
+ const scale=Math.max(...rows.map(row=>Math.abs(t-row.old)*row.visits));
+ by('scale').textContent=scale?'Full width = '+number(scale)+' units':'Original service time';
+ by('solid').style.background=color(t-original);
+ rows.forEach((r,i)=>{
+  const local=Math.max(-r.recoverable,t-r.old-r.hidden_extra);
+  const delta=r.visits*local, cost=d.root_before+delta;
+  const v=view[i];v.node.setAttribute('aria-pressed',String(i===selected));
+  v.cost.textContent=number(cost);v.delta.textContent=signed(delta);v.delta.style.color=color(delta);
+  v.fill.style.color=color(delta);v.fill.style.width=(scale?100*Math.abs(delta)/scale:0)+'%';
+  if(i!==selected)return;
+  const absorbed=Math.abs(t-r.old)*r.visits-Math.abs(delta);
+  by('event').textContent='Site '+r.site+' · block '+r.block+' · '+r.opcode;
+  by('change').textContent=number(d.root_before)+' → '+number(cost);
+  by('effect').textContent=signed(local)+' per visit × '+r.visits+' visits. '+number(absorbed)+' units absorbed in total.';
+  by('limits').textContent='Can absorb '+number(r.hidden_extra)+' extra units. At most '+number(r.recoverable)+' units can be recovered per visit.';
+  by('why').textContent=(t===r.old?'Original charge.':delta===0?'Other work determines the finish.':absorbed===0?'The full change reaches the root.':'Only part of the change reaches the root.');
+ });
+}
+range.oninput=update;update();
+</script>
+</html>

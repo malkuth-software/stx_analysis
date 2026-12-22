@@ -6,20 +6,14 @@ import sys
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-for part in ('tools','research','bench'):
+for part in ('tools','bench'):
     sys.path.insert(0,str(ROOT/part))
-import oracle
-import contacts
 import phases
 import headers
 import retired
-import priroda
-import projection
 import scan_build
 import workflow
-from controls.frontier import solve
 from stx.repetition import components, facts, find
-from controls.scheduler import Profile, polynomial, schedule, validate
 
 
 class Measurements(unittest.TestCase):
@@ -89,7 +83,7 @@ class Measurements(unittest.TestCase):
                 scan_build.arguments(dict(arguments=['cc',value,'test.cpp']))
 
 
-class Proposals(unittest.TestCase):
+class Repetition(unittest.TestCase):
     def test_repeated_receiver(self):
         def record(name,blocks):
             sites=[]
@@ -121,73 +115,3 @@ class Proposals(unittest.TestCase):
         deep[5000]=[]
         self.assertEqual(list(components(deep)),[])
         with self.assertRaises(ValueError): list(components({0:[1]}))
-
-    def test_heldout(self):
-        for seed in (230,565,1233):
-            result=oracle.sample(16,seed)
-            self.assertGreater(result['totals']['feasible'],0)
-
-    def test_all_modes_against_oracle(self):
-        rng=random.Random(8195)
-        for i in range(64):
-            nodes=oracle.instance(rng,6)
-            model=Profile(width=1+i%4,memory=1+i%2,budget=1+i%4,load=1+i%11)
-            best,_,_=oracle.optimum(nodes,model)
-            exact=solve(nodes,model)
-            self.assertEqual(exact['status'],'optimal' if best else 'infeasible')
-            if best:
-                plan=exact['plan']
-                self.assertEqual((plan['finish'],plan['peak'],plan['live_area']),best[:3])
-            for mode in ('source','height','release','cont'):
-                plan=schedule(nodes,mode,model)
-                result=validate(nodes,model,plan['order'],plan['issue'])
-                if result['peak']<=model.budget:
-                    self.assertIsNotNone(best)
-                    self.assertGreaterEqual(result['finish'],best[0])
-
-    def test_limit_and_negative_controls(self):
-        nodes=[dict(kind='multiply',data=[],deps=[]) for _ in range(7)]
-        profile=Profile()
-        self.assertEqual(solve(nodes,profile,1)['status'],'limit')
-        with self.assertRaises(ValueError):
-            validate(nodes,profile,list(range(7)),[0]*7)
-        with self.assertRaises(ValueError):
-            validate(nodes,profile,[0]*7,list(range(7)))
-        nodes[1]['deps']=[0]
-        with self.assertRaises(ValueError):
-            validate(nodes,profile,list(range(7)),list(range(7)))
-        nodes[0]['deps']=[1]
-        with self.assertRaises(ValueError):
-            schedule(nodes)
-
-    def test_filters(self):
-        self.assertGreater(projection.witness()['proof_lower_bound'],projection.bound(4))
-        self.assertGreater(projection.cubic()['projected_ratio'],projection.bound(3))
-        def identity(values):
-            return values
-        for d in range(1,5):
-            for x,y in zip(polynomial(identity,[1.,2.],d),[1.,2.]):
-                self.assertAlmostEqual(x,y)
-
-    def test_unilateral_return(self):
-        example=contacts.star()
-        self.assertGreater(example['filters']['3']['energy_ratio'],1.)
-        self.assertLessEqual(example['safe_extra_returns'],example['filters']['2']['energy_ratio'])
-        result=contacts.run(25,8)
-        for family in result['shapes'].values():
-            self.assertEqual(family['reobserve4']['increased'],0)
-
-    def test_physical_replay(self):
-        ops=[priroda.Op('%0','MOVi32imm',('4',)),
-             priroda.Op('%1','ADDWrr',('%0','%0')),
-             priroda.Op('$w0','SUBWrr',('%1','%0'))]
-        steps,peak=priroda.allocate(ops,[0,1,2])
-        self.assertEqual(peak,2)
-        priroda.check(ops,[0,1,2],steps)
-        steps[1]=priroda.Op('$w8','ADDWrr',('$w8','$w8'))
-        with self.assertRaises(ValueError):
-            priroda.check(ops,[0,1,2],steps)
-        with self.assertRaises(ValueError): priroda.read_leaf('not MIR')
-        with self.assertRaises(ValueError):
-            many=[priroda.Op(f'%{i}','MOVi32imm',(str(i),)) for i in range(9)]
-            priroda.allocate(many,list(range(9)))

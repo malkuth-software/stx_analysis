@@ -9,6 +9,7 @@
 #include <llvm/IR/IntrinsicInst.h>
 #include <llvm/Config/llvm-config.h>
 #include <llvm/IR/Module.h>
+#include <llvm/IR/ModuleSlotTracker.h>
 #include <llvm/IR/Verifier.h>
 #include <llvm/IRReader/IRReader.h>
 #include <llvm/Support/FileSystem.h>
@@ -21,6 +22,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -283,9 +285,41 @@ void instrument(Module& module, Function& function, const Sites& sites) {
     }
 }
 
+// Only the selected graph receives instruction text. Ordinary scans
+// stay compact and need no assembly numbering or symbol formatting.
+void graph_details(Module& module,Function& function,const Sites& sites,Array& rows) {
+    ModuleSlotTracker names(&module,false);
+    names.incorporateFunction(function);
+    std::string line{};
+    std::size_t bytes{};
+    for (unsigned i=0;i<sites.order.size();++i) {
+        const Instruction& inst=*sites.order[i];
+        line.clear();
+        raw_string_ostream output(line);
+        inst.print(output,names,true);
+        const StringRef text=StringRef(line).trim();
+        if (text.size()>65536U || text.size()>(8U<<20U)-bytes)
+            throw std::length_error("graph instruction text limit");
+        bytes+=text.size();
+        Object& node=*rows[i].getAsObject();
+        node["ir"]=text.str();
+        if (const SwitchInst* branch=dyn_cast<SwitchInst>(&inst)) {
+            Array cases{};
+            cases.push_back("default");
+            for (const SwitchInst::ConstCaseHandle& option : (*branch).cases()) {
+                std::string label{};
+                raw_string_ostream stream(label);
+                (*option.getCaseValue()).printAsOperand(stream,false);
+                cases.push_back(label);
+            }
+            node["choices"]=std::move(cases);
+        }
+    }
+}
+
 int extract(const int argc, char** argv) {
     if (argc != 2 && argc != 4) {
-        errs() << "usage: stx-extract input.ll|bc [exact_function_name traced.bc]\n";
+        errs() << "usage: stx-extract input.ll|bc [exact_function_name traced.bc | --inspect exact_function_name]\n";
         return 2;
     }
     std::uint64_t input_size = 0;
@@ -302,26 +336,32 @@ int extract(const int argc, char** argv) {
         return 2;
     }
     if (verifyModule(*module, &errs())) return 2;
+    const bool inspect=argc==4 && std::string_view(argv[2])=="--inspect";
+    const bool trace=argc==4 && !inspect;
     bool found = false;
     for (Function& function : *module) {
         if (function.isDeclaration()) continue;
-        if (argc == 4 && function.getName() != argv[2]) continue;
+        if (argc == 4 && function.getName() != argv[inspect ? 3 : 2]) continue;
+        if (inspect && function.size()>2048U) throw std::length_error("graph block limit");
         Sites sites{};
         number(function, sites);
+        if (inspect && sites.order.size()>65536U) throw std::length_error("graph instruction limit");
         Array rows{};
         rows.reserve(sites.order.size());
         for (Instruction* node : sites.order) describe(*node, sites, (*module).getDataLayout(), rows);
+        if (inspect) graph_details(*module,function,sites,rows);
         Object record{{"format", 1}, {"function", function.getName().str()}, {"sites", std::move(rows)}};
         Array arguments{};
         for (const Argument& arg : function.args()) {
             arguments.push_back(bank(*arg.getType(), (*module).getDataLayout()));
         }
         record["arguments"] = std::move(arguments);
-        if (argc == 4) instrument(*module, function, sites);
+        if (trace) instrument(*module, function, sites);
         outs() << json::Value(std::move(record)) << '\n';
         found = true;
     }
-    if (argc == 4) {
+    if (inspect && !found) throw std::invalid_argument("function missing");
+    if (trace) {
         if (!found || verifyModule(*module, &errs())) {
             errs() << "function missing or instrumented module invalid\n";
             return 2;

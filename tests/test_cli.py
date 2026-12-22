@@ -61,9 +61,9 @@ class Command(unittest.TestCase):
             graph=export/'region-0001.json'
             shape=json.loads(run('geometry',graph,'--partition','1'))
             self.assertEqual(shape['span'],10)
-            plan=json.loads(run('schedule',graph,'--arch','arm64'))
-            self.assertEqual(plan['status'],'unknown')
-            self.assertFalse(plan['committable'])
+            facts=json.loads(run('context',graph,'--begin','1','--end','2'))
+            self.assertEqual(facts['rows'][0]['ready'],8)
+            self.assertFalse(facts['evidence']['permission_to_reorder'])
             target=d/'report.html'
             unusual='</script><img src=x onerror=alert(1)>'
             run('view',graph,'--out',target,'--label',unusual)

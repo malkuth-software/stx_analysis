@@ -1,5 +1,0 @@
-// Architecture, integer live, 128-bit vector live, vector bits, issue,
-// memory starts, stores, heavy starts, ALU, load, store, multiply, divide.
-// Limits include persistent inputs, through values and live-outs.
-STX_RESOURCE(arm64, 8, 8, 128, 2, 1, 1, 1, 1, 8, 2, 3, 12)
-STX_RESOURCE(x86_64, 6, 4, 128, 4, 2, 1, 1, 1, 8, 2, 3, 12)

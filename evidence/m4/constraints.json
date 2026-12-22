@@ -1,0 +1,15 @@
+{
+  "format": "stx.concepts.1",
+  "counts": {
+    "files_scanned": 63,
+    "checked": 68,
+    "stock_passed": 68,
+    "observations": 676,
+    "same_key": 676,
+    "no_intervening_inserts": 604,
+    "refreshed_lookup": 72,
+    "trial_passed": 68,
+    "skipped_recipes": 10
+  },
+  "failures": []
+}

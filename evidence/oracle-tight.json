@@ -1,0 +1,242 @@
+{
+  "format": "stx.oracle.1",
+  "count": 4096,
+  "seed": 401321,
+  "totals": {
+    "prefixes": 1423950,
+    "legal_orders": 459162,
+    "frontier_expanded": 126716,
+    "frontier_merged": 23282,
+    "frontier_pruned": 39472,
+    "feasible": 3505,
+    "portfolio_best_finish": 3234,
+    "portfolio_best_lexicographic": 1214,
+    "cont2_vs_release_tie": 3228,
+    "every_proposal_over_budget": 194,
+    "cont2_vs_release_better": 250,
+    "no_spill_free_order": 591,
+    "cont2_vs_release_worse": 27
+  },
+  "strategies": {
+    "source": {
+      "total_planning_ns": 173076589,
+      "feasible": 3121,
+      "best_finish": 1695,
+      "best_lexicographic": 561,
+      "excess_finish": 4916,
+      "over_budget": 384
+    },
+    "height": {
+      "total_planning_ns": 186451917,
+      "feasible": 2997,
+      "best_finish": 2997,
+      "best_lexicographic": 519,
+      "excess_finish": 0,
+      "over_budget": 508
+    },
+    "release": {
+      "total_planning_ns": 203107964,
+      "feasible": 3178,
+      "best_finish": 3157,
+      "best_lexicographic": 821,
+      "excess_finish": 22,
+      "over_budget": 327
+    },
+    "cont1": {
+      "total_planning_ns": 240729791,
+      "feasible": 3183,
+      "best_finish": 3151,
+      "best_lexicographic": 878,
+      "excess_finish": 33,
+      "over_budget": 322
+    },
+    "cont2": {
+      "total_planning_ns": 246834448,
+      "feasible": 3183,
+      "best_finish": 3149,
+      "best_lexicographic": 901,
+      "excess_finish": 35,
+      "over_budget": 322
+    },
+    "cont3": {
+      "total_planning_ns": 251296101,
+      "feasible": 3183,
+      "best_finish": 3145,
+      "best_lexicographic": 895,
+      "excess_finish": 39,
+      "over_budget": 322
+    },
+    "cont4": {
+      "total_planning_ns": 255246770,
+      "feasible": 3183,
+      "best_finish": 3143,
+      "best_lexicographic": 899,
+      "excess_finish": 42,
+      "over_budget": 322
+    }
+  },
+  "examples": {
+    "better": {
+      "nodes": [
+        {
+          "kind": "load",
+          "data": [],
+          "deps": []
+        },
+        {
+          "kind": "transform",
+          "data": [
+            0
+          ],
+          "deps": [
+            0
+          ]
+        },
+        {
+          "kind": "multiply",
+          "data": [
+            0,
+            1
+          ],
+          "deps": [
+            0,
+            1
+          ]
+        },
+        {
+          "kind": "transform",
+          "data": [
+            0
+          ],
+          "deps": [
+            0
+          ]
+        },
+        {
+          "kind": "load",
+          "data": [],
+          "deps": []
+        },
+        {
+          "kind": "multiply",
+          "data": [
+            2,
+            4
+          ],
+          "deps": [
+            2,
+            4
+          ]
+        },
+        {
+          "kind": "transform",
+          "data": [
+            5
+          ],
+          "deps": [
+            5
+          ]
+        },
+        {
+          "kind": "multiply",
+          "data": [
+            0
+          ],
+          "deps": [
+            0
+          ]
+        }
+      ],
+      "budget": 3,
+      "exact": [
+        16,
+        3,
+        13,
+        [
+          0,
+          4,
+          3,
+          7,
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "release": [
+        16,
+        3,
+        14
+      ],
+      "cont": [
+        16,
+        3,
+        13
+      ]
+    },
+    "worse": {
+      "nodes": [
+        {
+          "kind": "multiply",
+          "data": [],
+          "deps": []
+        },
+        {
+          "kind": "load",
+          "data": [],
+          "deps": []
+        },
+        {
+          "kind": "load",
+          "data": [],
+          "deps": []
+        },
+        {
+          "kind": "store",
+          "data": [
+            0,
+            1
+          ],
+          "deps": [
+            0,
+            1
+          ]
+        },
+        {
+          "kind": "load",
+          "data": [],
+          "deps": []
+        },
+        {
+          "kind": "load",
+          "data": [],
+          "deps": []
+        }
+      ],
+      "budget": 3,
+      "exact": [
+        10,
+        2,
+        5,
+        [
+          2,
+          1,
+          4,
+          5,
+          0,
+          3
+        ]
+      ],
+      "release": [
+        10,
+        2,
+        8
+      ],
+      "cont": [
+        11,
+        2,
+        4
+      ]
+    }
+  }
+}

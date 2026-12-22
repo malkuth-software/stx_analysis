@@ -1,0 +1,54 @@
+{
+  "format": "stx.clang-timers.1",
+  "groups": [
+    {
+      "variant": "A",
+      "pair": 0,
+      "units": 15,
+      "instructions": {
+        "InlinerPass": 61019352307,
+        "InstCombinePass": 51552532580,
+        "AArch64 Instruction Selection": 52591031879,
+        "EarlyCSEPass": 19267757743,
+        "SimplifyCFGPass": 17861193955,
+        "SROAPass": 13687077111,
+        "PostOrderFunctionAttrsPass": 12307513703,
+        "GVNPass": 12182468249,
+        "Greedy Register Allocator": 7397986188,
+        "Machine Instruction Scheduler": 6368282897,
+        "JumpThreadingPass": 10238486448,
+        "DSEPass": 8517638427,
+        "Register Coalescer": 2180349225,
+        "Virtual Register Rewriter": 710242840,
+        "PostRA Machine Instruction Scheduler": 122478133,
+        "Optimizer": 370768719483,
+        "Front end": 276498930105,
+        "Machine code generation": 154740690758,
+        "LLVM IR generation": 34661677801,
+        "Total": 836670018147
+      },
+      "wall_us": {
+        "InlinerPass": 5653400,
+        "InstCombinePass": 4924900,
+        "AArch64 Instruction Selection": 5146400,
+        "EarlyCSEPass": 1609800,
+        "SimplifyCFGPass": 1246100,
+        "SROAPass": 1081100,
+        "PostOrderFunctionAttrsPass": 963000,
+        "GVNPass": 1207800,
+        "Greedy Register Allocator": 750300,
+        "Machine Instruction Scheduler": 559900,
+        "JumpThreadingPass": 839200,
+        "DSEPass": 659200,
+        "Register Coalescer": 249600,
+        "Virtual Register Rewriter": 88700,
+        "PostRA Machine Instruction Scheduler": 3200,
+        "Optimizer": 34678200,
+        "Front end": 31653400,
+        "Machine code generation": 14896400,
+        "LLVM IR generation": 3382800,
+        "Total": 84610600
+      }
+    }
+  ]
+}

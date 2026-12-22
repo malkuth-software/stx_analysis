@@ -6,6 +6,7 @@ import re
 import sys
 import z3
 from priroda import read_leaf,graph_of,demand
+from stx.resources import CONTRACTS
 
 
 def value(op, operands):
@@ -63,7 +64,7 @@ def prove(directory):
         for j in n['deps']:
             trial.add(start[i]>=end[j])
     for tick in range(target):
-        trial.add(z3.Sum([z3.If(s==tick,1,0) for s in start])<=4)
+        trial.add(z3.Sum([z3.If(s==tick,1,0) for s in start])<=CONTRACTS['arm64'].issue)
         busy=[z3.If(start[i]==tick,1,0) for i,n in enumerate(nodes) if n['kind']=='multiply']
         if busy:
             trial.add(z3.Sum(busy)<=1)

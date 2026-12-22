@@ -12,8 +12,7 @@ from pathlib import Path
 import re
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from stx.scheduler import Profile, schedule
-from stx.frontier import solve
+from stx.placement import place
 
 OPS={'MOVi32imm':1,'ADDWrr':2,'SUBWrr':2,'EORWrr':2,'ORRWrr':2,'ANDWrr':2,'MADDWrrr':3}
 LIMIT=256
@@ -137,27 +136,27 @@ def check(ops,order,emitted):
     demand(emitted[-1].result=='$w0' and state['$w0']=='$w0' and order[-1]==len(ops)-1,'missing output')
 
 
-def rewrite(mir,exact_limit=0):
+def rewrite(mir):
     header,head,ops=read_leaf(mir)
     nodes=graph_of(ops)
-    profile=Profile(budget=8)
-    proposals=[]
-    pool=[schedule(nodes,mode,profile) for mode in ('source','height','release','cont')]
-    frontier=None
-    if exact_limit and len(nodes)<=32:
-        frontier=solve(nodes,profile,exact_limit)
-        if frontier['plan'] is not None and frontier['plan']['mode']=='frontier':
-            pool.append(frontier['plan'])
-    for plan in pool:
-        try:
-            emitted,peak=allocate(ops,plan['order'])
-        except ValueError:
-            continue
-        check(ops,plan['order'],emitted)
-        metric=(plan['finish'],peak,plan['live_area'])
-        proposals.append((metric,plan,emitted))
-    demand(proposals,'no legal proposal')
-    metric,chosen,emitted=min(proposals,key=by_cost)
+    demand(len(nodes)<=32,'native region bound')
+    args={arg for op in ops for arg in op.sources if re.fullmatch(r'\$w[0-7]',arg)}
+    slots={arg:dict(bank='integer',bits=32) for arg in sorted(args)}
+    operations=[]
+    for i,op in enumerate(ops):
+        nodes[i].update(ready=0,tail=0,cost=3 if op.opcode=='MADDWrrr' else 1)
+        reads=[arg for arg in op.sources if arg.startswith('%') or arg in args]
+        operations.append(dict(reads=reads,result='return' if op.result=='$w0' else op.result,
+                               bank=dict(bank='integer',bits=32),exported=op.result=='$w0'))
+    facts=dict(format='stx.context.1',function='machine leaf',rows=nodes,
+               independent_finish=0,interval=[0,len(nodes)],window_size=len(nodes),
+               evidence=dict(dependence='machine operands',timing='assumed relative units'),
+               inventory=dict(live_in=slots,operations=operations,unresolved=[]))
+    chosen=place(facts,'arm64')
+    demand(chosen['status']=='fits','placement failed the fixed contract')
+    chosen['issue']=chosen['local_starts']
+    emitted,peak=allocate(ops,chosen['order'])
+    check(ops,chosen['order'],emitted)
     header,n=re.subn(r'(?m)^(noVRegs: +)false$',r'\g<1>true',header)
     demand(n==1,'noVRegs')
     header,n=re.subn(r'(?ms)^registers:.*?^liveins:', 'registers:       []\nliveins:',header)
@@ -166,23 +165,17 @@ def rewrite(mir,exact_limit=0):
     header=re.sub(r'(?m)^(tracksDebugUserValues: +)false$',r'\g<1>true',header)
     lines=['    '+op.result+' = '+op.opcode+' '+', '.join(op.sources) for op in emitted]
     result=header+head+'\n'+'\n'.join(lines)+'\n    RET_ReallyLR implicit $w0\n...\n'
-    return result,dict(format='stx.mir.1', chosen=chosen,frontier=frontier,
-        proposals={p['mode']:key for key,p,ins in proposals},peak_scratch=metric[1],spills=0)
-
-
-def by_cost(candidate):
-    return candidate[0]
+    return result,dict(format='stx.mir.2',chosen=chosen,peak_scratch=peak,spills=0)
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input',type=Path)
     parser.add_argument('output',type=Path)
-    parser.add_argument('--exact',type=int,default=0,help='bounded cut merging for up to 32 nodes')
     args=parser.parse_args()
     try:
         demand(args.input.stat().st_size<=1048576,'MIR over 1 MiB')
-        result,record=rewrite(args.input.read_text(),args.exact)
+        result,record=rewrite(args.input.read_text())
         with args.output.open('x') as file:
             file.write(result)
         print(json.dumps(record))

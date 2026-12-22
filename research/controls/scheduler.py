@@ -6,7 +6,7 @@ below is a proposal only. It must pass validate(), then the relevant backend.
 from collections import Counter
 from dataclasses import dataclass
 import math
-from .graph import LATENCY
+from stx.graph import LATENCY
 
 
 @dataclass(frozen=True)

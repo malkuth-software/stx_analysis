@@ -1,0 +1,14 @@
+{
+  "stock": {
+    "outcomes": {
+      "PASS": 63
+    },
+    "invocations": 78
+  },
+  "trial": {
+    "outcomes": {
+      "PASS": 63
+    },
+    "invocations": 78
+  }
+}

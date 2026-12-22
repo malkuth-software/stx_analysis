@@ -1,0 +1,25 @@
+{
+  "arch": "arm64",
+  "triple": "arm64-apple-macos14",
+  "functions": 257,
+  "accepted": 104,
+  "declined": 153,
+  "live_integer_peak": 6,
+  "live_integer_capacity": 8,
+  "negative_controls": 33,
+  "verified": true,
+  "native_matches": {
+    "experimental": 856064,
+    "integrated": 856064
+  },
+  "integrated": 104,
+  "identical_bodies": {
+    "machine-scheduler": 104,
+    "virtregrewriter": 104
+  },
+  "livein_metadata_reordered": {
+    "machine-scheduler": 0,
+    "virtregrewriter": 0
+  },
+  "accepted_spill_slots": 0
+}

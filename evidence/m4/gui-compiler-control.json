@@ -1,0 +1,45 @@
+{
+  "format": "stx.codegen.1",
+  "inputs": 704,
+  "successful": 704,
+  "variants": {
+    "A": {
+      "instructions": 4686072,
+      "bytes": 55006064
+    },
+    "B": {
+      "instructions": 4686072,
+      "bytes": 55006064
+    }
+  },
+  "flags": [
+    "-mllvm",
+    "-stx-serial-regions",
+    "-mllvm",
+    "-stx-leaves",
+    "-mllvm",
+    "-stx-reuse-constraint-slot",
+    "-mllvm",
+    "-stx-count-regions",
+    "-mllvm",
+    "-stx-leaf-report",
+    "-mllvm",
+    "-stx-count-constraint-slot"
+  ],
+  "verified": true,
+  "coverage": {
+    "cache_inserts": 1737787,
+    "same_keys": 1737787,
+    "stable_buckets": 1368220,
+    "regions": 722242,
+    "ordered": 131108,
+    "elided_sites": 278107
+  },
+  "compiler_instructions": {
+    "A": {},
+    "B": {}
+  },
+  "failures": [],
+  "differences": [],
+  "diagnostics": []
+}

@@ -2,7 +2,13 @@
 
 Find where work waits. Inspect optimized C++ data flow, record one actual execution, compare bounded issue orders and check the source change against the original. Run it on demand in a disposable build tree.
 
-[Research plan](DESIGN.md) · [Model and limits](docs/model.md) · [Experiments](docs/experiments.md) · [Contributor rules](AGENTS.md)
+[Plan](DESIGN.md) · [Two resource budgets](docs/budgets.md) · [GUI.Forms handoff](docs/gui_forms.md) · [Compiler](docs/compiler.md) · [Model](docs/model.md) · [Experiments](docs/experiments.md) · [Contributor rules](AGENTS.md)
+
+## What the macro analysis gives the micro scheduler
+
+Select a small cut in a much larger observation. The inspector reports when each operand can arrive, what work is behind that wait, the next address and predicate it helps resolve, how long each result must be kept and what crosses the region untouched. It distinguishes observations, static dependencies, timing assumptions and unknown facts. The micro engine sees those facts and only places the current operations.
+
+One Arm64 resource contract and one x86-64 contract cover all supported operating systems. Carried values use the same register allowances as newly computed ones. A full budget, a missing fact or an unsupported operation is visible. No choice of host processor, clock-rate tuning, iterative order trials or solver is part of compiler dispatch. The historical solvers are separate controls. The [CONT filter investigation](docs/contacts.md) concerns one-sided corrections only.
 
 ## Run the experiment
 
@@ -14,6 +20,8 @@ cmake --build build -j 2
 ctest --test-dir build --output-on-failure
 sh tools/toy.sh build demo
 python3 -B bench/walk.py demo walk-results
+cmake --install build --prefix "$PWD/out"
+out/bin/stx-analysis --help
 ```
 
 Eight cursors follow one immutable permutation. Each lane accumulates 32-bit payloads modulo 2³². Compare one stream at a time, two groups of four and all eight together. The oracle walks the permutation that generated the cells and checks every cursor and sum. Each timed round excludes setup, checking, tracing and reporting. The order cycles through all six permutations after warm-up. Use fresh output directories.
@@ -35,7 +43,14 @@ At 512 observed IR events per window, median span fell from 682 to 172 to 82 mod
 python3 -B tools/analyze.py demo/serial.jsonl --trace demo/serial.events --window 512 --stride 128 --top 3 --json
 python3 -B tools/analyze.py demo/walk.jsonl --rank predicate_load_depth --top 5
 python3 -B tools/geometry.py demo/striped.graph/region-0001.json --partition 32
-python3 -B tools/schedule.py demo/predicate.graph/region-0001.json --exact 50000
+python3 -B bench/information.py build out/information
+out/bin/stx-analysis context out/information/right_gate-window.json --begin 0 --end 2 > out/local.json
+out/bin/stx-analysis schedule out/local.json --arch arm64
+out/bin/stx-analysis schedule out/local.json --arch x86_64
+out/bin/stx-analysis view demo/serial.graph/region-0001.json \
+  demo/quartets.graph/region-0001.json demo/striped.graph/region-0001.json \
+  demo/predicate.graph/region-0001.json --label serial --label quartets \
+  --label striped --label predicate --walk-summary walk-results/summary.json --out out/walk.html
 ```
 
 Use `--load 2`, `8`, `32` and `128` to see whether a finding survives a change in the assumed transport cost. `--export DIR` writes graphs with data, memory, cut and guard information. Dynamic addresses stay in the private event file. Keep all input sources, absolute paths, bitcode, events and time traces local.
@@ -50,6 +65,8 @@ python3 -B tools/scan_build.py /path/to/compile_commands.json scan \
   --match 'component/.*\.cpp$' --jobs 2 --trace --keep
 python3 -B tools/corpus.py scan corpus
 python3 -B tools/phases.py scan > out-phases.json
+python3 -B tools/headers.py /path/to/compile_commands.json scan > out-headers.json
+python3 -B tools/repetition.py scan --depth 2 --top 30 > out-repetition.json
 ```
 
 `corpus/summary.json` ranks distinct per-unit functions by dependence span, serial loads, predicate depth, predicate readiness and result lifetimes. `units.jsonl` links each translation unit to its facts. Re-run `tools/analyze.py` on an individual facts file with `--function REGEX` to investigate a region. Static ranking has no execution frequency. Check the path with representative inputs before editing it.
@@ -61,7 +78,8 @@ The scan adds line information, emits LLVM bitcode and strips selected instrumen
 - `src/` owns IR extraction and the one-call diagnostic recorder.
 - `tools/stx/` reconstructs time-ordered events, composes boundary summaries and checks issue proposals. The Python tools use only the standard library.
 - `examples/` contains C++ workloads, independent output checks and fixed input generation.
-- `research/` contains an optional LLVM pass, an independent textual MIR prototype and a solver check. Only the solver check needs the Python Z3 bindings.
+- `include/stx_analysis/` is the shared C++ calendar and fixed resource table. The installed inspector and native LLVM experiment use the same code.
+- `research/` contains an optional LLVM pass, a textual MIR adapter and optional offline checks. Only the symbolic checks need the Python Z3 bindings.
 - `bench/` contains worker-only experiments. `tests/` covers false positives, limits, allocation, mixed scheduling and differential oracles.
 
 The inspector never edits application code or modifies a production compiler. Source integration scripts require a separate explicit invocation against a disposable LLVM source copy.

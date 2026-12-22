@@ -141,23 +141,40 @@ struct Access {
     }
 }
 
+[[nodiscard]] Object bank(Type& type, const DataLayout& layout) {
+    if (!type.isSized()) return Object{{"bank", "unknown"}, {"bits", 0}};
+    const TypeSize width = layout.getTypeSizeInBits(&type);
+    if (width.isScalable()) return Object{{"bank", "unknown"}, {"bits", 0}};
+    const std::uint64_t bits = width.getFixedValue();
+    if (type.isIntegerTy() || type.isPointerTy()) return Object{{"bank", "integer"}, {"bits", bits}};
+    if (type.isFloatingPointTy() || type.isVectorTy()) return Object{{"bank", "vector"}, {"bits", bits}};
+    return Object{{"bank", "aggregate"}, {"bits", bits}};
+}
+
 void describe(Instruction& inst, const Sites& sites, const DataLayout& layout, Array& rows) {
     const Access access = memory(inst, layout);
     const std::string kind = cost_class(inst, access);
     Array uses{};
+    Array inputs{};
     Array incoming{};
     Array exits{};
     if (PHINode* phi = dyn_cast<PHINode>(&inst)) {
         for (unsigned i = 0; i < (*phi).getNumIncomingValues(); ++i) {
             const llvm::Value* input = (*phi).getIncomingValue(i);
             const BasicBlock* from = (*phi).getIncomingBlock(i);
-            const int key = sites.definitions.contains(input) ? static_cast<int>(sites.definitions.at(input)) : -1;
+            int key = -1;
+            if (sites.definitions.contains(input)) {
+                key = static_cast<int>(sites.definitions.at(input));
+            } else if (const Argument* arg = dyn_cast<Argument>(input)) {
+                key = -2 - static_cast<int>((*arg).getArgNo());
+            }
             incoming.push_back(Array{sites.blocks.at(from), key});
         }
     } else {
         for (const Use& operand : inst.operands()) {
             const llvm::Value* input = operand.get();
             if (sites.definitions.contains(input)) uses.push_back(sites.definitions.at(input));
+            if (const Argument* arg = dyn_cast<Argument>(input)) inputs.push_back((*arg).getArgNo());
         }
     }
     if (inst.isTerminator()) {
@@ -178,6 +195,8 @@ void describe(Instruction& inst, const Sites& sites, const DataLayout& layout, A
     Object row{{"op", inst.getOpcodeName()}, {"kind", kind}, {"block", sites.blocks.at(inst.getParent())},
                {"uses", std::move(uses)}, {"line", line}, {"column", column}};
     if (!file.empty()) row["file"] = std::move(file);
+    if (!inputs.empty()) row["arguments"] = std::move(inputs);
+    if (!(*inst.getType()).isVoidTy()) row["result"] = bank(*inst.getType(),layout);
     if (loc) {
         const DILocation* outer = (*loc.get()).getInlinedAt();
         if (outer != nullptr) {
@@ -190,10 +209,28 @@ void describe(Instruction& inst, const Sites& sites, const DataLayout& layout, A
     if (access.address != nullptr) {
         row["object"] = origin(*access.address, sites.definitions);
         row["bytes"] = access.width;
+        if (sites.definitions.contains(access.address)) {
+            row["address_source"] = sites.definitions.at(access.address);
+        }
     }
     if (const CallBase* call = dyn_cast<CallBase>(&inst)) {
         const Function* target = (*call).getCalledFunction();
         if (target != nullptr) row["callee"] = (*target).getName().str();
+        if (target != nullptr && !(*target).isIntrinsic()) {
+            Array roots{};
+            // Summarize only the first 16 argument positions. Do not mistake
+            // the caller's return slot for the inspected receiver.
+            const unsigned count = static_cast<unsigned>((*call).arg_size());
+            row["indirect_result"] = (*call).hasStructRetAttr();
+            for (unsigned i = 0; i < count && i < 16U; ++i) {
+                const llvm::Value& argument = *(*call).getArgOperand(i);
+                if (!(*argument.getType()).isPointerTy() || (*call).paramHasAttr(i, Attribute::StructRet)) {
+                    continue;
+                }
+                roots.push_back(Array{i, origin(argument, sites.definitions)});
+            }
+            row["pointer_inputs"] = std::move(roots);
+        }
     }
     rows.push_back(std::move(row));
 }
@@ -275,6 +312,11 @@ int extract(const int argc, char** argv) {
         rows.reserve(sites.order.size());
         for (Instruction* node : sites.order) describe(*node, sites, (*module).getDataLayout(), rows);
         Object record{{"format", 1}, {"function", function.getName().str()}, {"sites", std::move(rows)}};
+        Array arguments{};
+        for (const Argument& arg : function.args()) {
+            arguments.push_back(bank(*arg.getType(), (*module).getDataLayout()));
+        }
+        record["arguments"] = std::move(arguments);
         if (argc == 4) instrument(*module, function, sites);
         outs() << json::Value(std::move(record)) << '\n';
         found = true;

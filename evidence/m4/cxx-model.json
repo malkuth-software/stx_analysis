@@ -1,0 +1,255 @@
+{
+  "counts": {
+    "functions": 11461,
+    "sites": 1537893,
+    "blocks": 237398,
+    "windows": 66253,
+    "analyzed_sites": 904233,
+    "inputs": 31
+  },
+  "kinds": {
+    "transform": 434164,
+    "predicate": 122718,
+    "address": 261358,
+    "load": 270350,
+    "jump": 101906,
+    "phi": 64590,
+    "barrier": 150024,
+    "store": 114956,
+    "select": 10346,
+    "multiply": 5441,
+    "assume": 1338,
+    "divide": 702
+  },
+  "functions_with_metric": {
+    "span": 9488,
+    "operand_load_depth": 9288,
+    "peak_live_values": 9488,
+    "predicate_load_depth": 7266,
+    "predicate_ready": 7445
+  },
+  "minimum": 8,
+  "window": 512,
+  "highlights": {
+    "span": [
+      {
+        "unit": "ASTWriter.cpp",
+        "site": "ASTWriter.cpp:1606:3",
+        "value": 1237,
+        "opaque": 2,
+        "span": 1237
+      },
+      {
+        "unit": "CodeGenFunction.cpp",
+        "site": "?:0:0",
+        "value": 491,
+        "opaque": 39,
+        "span": 491
+      },
+      {
+        "unit": "RegAllocGreedy.cpp",
+        "site": "SmallVector.h:69:9",
+        "value": 470,
+        "opaque": 30,
+        "span": 470
+      },
+      {
+        "unit": "CGBuiltin.cpp",
+        "site": "CGBuiltin.cpp:4912:5",
+        "value": 456,
+        "opaque": 59,
+        "span": 456
+      },
+      {
+        "unit": "MachineScheduler.cpp",
+        "site": "MachineScheduler.cpp:191:36",
+        "value": 408,
+        "opaque": 44,
+        "span": 408
+      },
+      {
+        "unit": "IdentifierTable.cpp",
+        "site": "?:0:0",
+        "value": 359,
+        "opaque": 336,
+        "span": 359
+      }
+    ],
+    "operand_load_depth": [
+      {
+        "unit": "SelectionDAGISel.cpp",
+        "site": "SelectionDAGNodes.h:1057:12",
+        "value": 8,
+        "opaque": 0,
+        "span": 79
+      },
+      {
+        "unit": "SemaExpr.cpp",
+        "site": "SemaExpr.cpp:8686:7",
+        "value": 8,
+        "opaque": 2,
+        "span": 124
+      },
+      {
+        "unit": "SemaLookup.cpp",
+        "site": "Lookup.h:367:12",
+        "value": 8,
+        "opaque": 0,
+        "span": 77
+      },
+      {
+        "unit": "MachineScheduler.cpp",
+        "site": "MachineOperand.h:341:37",
+        "value": 7,
+        "opaque": 1,
+        "span": 71
+      },
+      {
+        "unit": "ItaniumMangle.cpp",
+        "site": "ItaniumMangle.cpp:3392:9",
+        "value": 7,
+        "opaque": 2,
+        "span": 68
+      },
+      {
+        "unit": "SemaDecl.cpp",
+        "site": "Decl.h:2843:12",
+        "value": 7,
+        "opaque": 0,
+        "span": 68
+      }
+    ],
+    "peak_live_values": [
+      {
+        "unit": "ASTReader.cpp",
+        "site": "LangOptions.def:453:1",
+        "value": 58,
+        "opaque": 0,
+        "span": 235
+      },
+      {
+        "unit": "CGBuiltin.cpp",
+        "site": "?:0:0",
+        "value": 37,
+        "opaque": 2,
+        "span": 35
+      },
+      {
+        "unit": "Diagnostic.cpp",
+        "site": "Allocator.h:0:0",
+        "value": 32,
+        "opaque": 32,
+        "span": 44
+      },
+      {
+        "unit": "SourceManager.cpp",
+        "site": "Allocator.h:0:0",
+        "value": 32,
+        "opaque": 32,
+        "span": 44
+      },
+      {
+        "unit": "Lexer.cpp",
+        "site": "Allocator.h:0:0",
+        "value": 32,
+        "opaque": 32,
+        "span": 44
+      },
+      {
+        "unit": "Preprocessor.cpp",
+        "site": "Allocator.h:0:0",
+        "value": 32,
+        "opaque": 32,
+        "span": 44
+      }
+    ],
+    "predicate_load_depth": [
+      {
+        "unit": "SelectionDAGISel.cpp",
+        "site": "SelectionDAGNodes.h:1057:12",
+        "value": 8,
+        "opaque": 0,
+        "span": 79
+      },
+      {
+        "unit": "SemaExpr.cpp",
+        "site": "SemaExpr.cpp:8686:7",
+        "value": 8,
+        "opaque": 2,
+        "span": 124
+      },
+      {
+        "unit": "SemaLookup.cpp",
+        "site": "Lookup.h:367:12",
+        "value": 8,
+        "opaque": 0,
+        "span": 77
+      },
+      {
+        "unit": "MachineScheduler.cpp",
+        "site": "MachineOperand.h:341:37",
+        "value": 7,
+        "opaque": 1,
+        "span": 71
+      },
+      {
+        "unit": "SemaDecl.cpp",
+        "site": "Decl.h:2843:12",
+        "value": 7,
+        "opaque": 0,
+        "span": 68
+      },
+      {
+        "unit": "SemaExpr.cpp",
+        "site": "?:0:0",
+        "value": 7,
+        "opaque": 0,
+        "span": 67
+      }
+    ],
+    "predicate_ready": [
+      {
+        "unit": "ASTWriter.cpp",
+        "site": "ASTWriter.cpp:1611:43",
+        "value": 1200,
+        "opaque": 1,
+        "span": 1213
+      },
+      {
+        "unit": "CodeGenFunction.cpp",
+        "site": "?:0:0",
+        "value": 491,
+        "opaque": 39,
+        "span": 491
+      },
+      {
+        "unit": "MachineScheduler.cpp",
+        "site": "MachineScheduler.cpp:191:36",
+        "value": 408,
+        "opaque": 44,
+        "span": 408
+      },
+      {
+        "unit": "IdentifierTable.cpp",
+        "site": "?:0:0",
+        "value": 359,
+        "opaque": 336,
+        "span": 359
+      },
+      {
+        "unit": "RegAllocGreedy.cpp",
+        "site": "RegAllocGreedy.cpp:86:50",
+        "value": 353,
+        "opaque": 39,
+        "span": 353
+      },
+      {
+        "unit": "ASTContext.cpp",
+        "site": "?:0:0",
+        "value": 347,
+        "opaque": 96,
+        "span": 347
+      }
+    ]
+  }
+}

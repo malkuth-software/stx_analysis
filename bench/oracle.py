@@ -8,9 +8,10 @@ import random
 import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from stx.scheduler import Profile, schedule, validate
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'research'))
+from controls.scheduler import Profile, schedule, validate
 from stx.graph import LATENCY
-from stx.frontier import solve
+from controls.frontier import solve
 
 
 def optimum(nodes, model):

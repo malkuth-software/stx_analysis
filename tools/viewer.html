@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>STX analysis</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f5f5f1,#101719);--card:light-dark(#fff,#162023);--fg:light-dark(#142226,#eff6f4);--dim:light-dark(#536267,#a3b5b6);--rail:light-dark(#d6dddc,#304246);--track:light-dark(#e5ebea,#233236);--transport:light-dark(#007a68,#56d8bb);--transform:light-dark(#4b60c3,#8daafa);--decision:light-dark(#a56707,#f5c66d);--opaque:light-dark(#b4483f,#ff9380);--mono:ui-monospace,'SF Mono',Consolas,monospace}
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--paper);margin:0}
+main,header{max-width:1240px;margin:auto;padding:0 clamp(15px,4vw,52px)}
+header,.spread,.controls,.row,.keys,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.spread,header{justify-content:space-between}
+header{height:68px;font:600 13px var(--mono);letter-spacing:.04em}.brand{display:flex;align-items:center;gap:10px}.glyph{display:inline-flex;align-items:end;gap:3px;height:18px}.glyph i{display:block;width:4px;background:var(--transport);height:100%}.glyph i:nth-child(2){height:70%}.glyph i:last-child{height:40%}
+small,.dim,footer{color:var(--dim);font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-weight:570;font-size:clamp(28px,3.6vw,45px);letter-spacing:-.045em;line-height:1.17;overflow-wrap:anywhere}h2{font-weight:590;font-size:19px;letter-spacing:-.015em;overflow-wrap:anywhere}
+h3{font:600 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+section{padding:24px 0;border-top:1px solid var(--rail)}.intro{padding:20px 0 26px}.intro p{margin-top:10px;max-width:70ch;color:var(--dim)}
+button,select,input{accent-color:var(--transport);font:inherit;color:inherit;min-height:32px}button,select{border:1px solid var(--rail);border-radius:6px;background:var(--card);padding:6px 10px;cursor:pointer}button:hover,select:hover{border-color:var(--dim)}button:disabled{cursor:default;opacity:.48}
+button[aria-pressed=true]{background:var(--fg);color:var(--paper);border-color:var(--fg)}
+label{display:inline-flex;align-items:center;gap:8px;font-size:14px}.controls{gap:12px 22px}.row{gap:5px}
+#matrix{display:grid;grid-template-columns:minmax(100px,1.15fr) minmax(120px,4fr) auto auto auto;gap:12px 22px;align-items:center;margin:22px 0 14px}
+#matrix button{text-align:left;overflow-wrap:anywhere;line-height:1.25;font-weight:520;font-size:14px}
+.num{font:500 15px var(--mono);text-align:right}.th{text-align:right;font-size:12px;color:var(--dim)}.first{text-align:left}
+.bar{background:var(--track);height:17px;display:flex;overflow:hidden;border-radius:3px;gap:0}.part{display:block;height:100%}.keys{font-size:12px;color:var(--dim);gap:8px 20px}.key{display:flex;align-items:center;gap:6px}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px}
+#panel{background:var(--card);border:1px solid var(--rail);border-radius:12px;padding:20px 24px;margin:6px 0 26px;min-width:0}
+#axis{display:flex;justify-content:space-between;color:var(--dim);font:12px var(--mono);padding:14px 0 6px}
+#chart{display:block;width:100%;height:230px;cursor:crosshair}
+#scope{font:12px/1.5 var(--mono);color:var(--dim)}#range{display:flex;align-items:center;gap:12px;border-top:1px solid var(--rail);padding-top:12px}
+#site{flex:1;min-width:45px;margin:0}#index{font:13px var(--mono);min-width:9ch;text-align:right}
+#inspect{display:grid;grid-template-columns:1.12fr 1.2fr 1fr;gap:15px;padding-top:18px}
+#inspect>div{min-width:0}#inspect p{margin-top:6px;overflow-wrap:anywhere}.mono{font:14px/1.55 var(--mono)}
+#parents{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}#parents button{font:12px var(--mono);padding:4px 6px}
+#detail{padding-top:14px}#timeRows{display:grid;grid-template-columns:1fr 4fr 96px 76px;gap:14px;margin:20px 0;align-items:center}.meter{height:12px;background:var(--track);border-radius:2px;overflow:hidden}.meter i{background:var(--transform);display:block;height:100%}
+footer{padding:16px 0 48px;max-width:90ch}small{font-size:12px}
+@media(max-width:710px){#matrix{grid-template-columns:96px minmax(64px,1fr) auto;gap:10px}.optional{display:none}#panel{padding:14px}#inspect{grid-template-columns:1fr}#chart{height:204px}#timeRows{grid-template-columns:77px 1fr 79px;gap:8px}.num{font-size:13px}.keys{gap:6px 12px}header{height:55px}#site{min-width:25px}#range{gap:6px}#range button{padding:5px 8px}.controls{gap:7px}.intro{padding-top:8px}}
+@media(pointer:coarse){button,select{min-height:44px}}
+</style>
+<header><div class="brand"><span class="glyph" aria-hidden="true"><i></i><i></i><i></i></span> STX / ANALYSIS</div><small id="platform">Local report</small></header>
+<main>
+<div class="intro"><h1 id="title">Dependency windows</h1><p id="intro">The longest chain in each window sets its earliest possible finish under unlimited issue.</p></div>
+<section>
+<div class="spread"><h2>Critical path</h2><div class="controls">
+<label>Load cost <select id="weight"><option>2</option><option selected>8</option><option>32</option><option>128</option></select></label>
+<label><input type="checkbox" id="guard">Wait for branches</label>
+</div></div>
+<div id="matrix"></div>
+<div class="keys" id="legend"></div>
+</section>
+<article id="panel">
+<div class="spread"><h2 id="selected"></h2><span id="scope"></span></div>
+<div class="spread" style="margin-top:10px"><div class="row" id="modes"><button id="path" aria-pressed="true">Critical chain</button><button id="all" aria-pressed="false">All dependencies</button></div><small id="context"></small></div>
+<div id="axis"></div>
+<canvas id="chart" aria-label="Dependency timeline. Use the event slider to inspect an operation and its producers."></canvas>
+<div id="range"><button id="prev" aria-label="Previous event">←</button><input id="site" type="range" aria-label="Event in window" min="0" value="0"><button id="next" aria-label="Next event">→</button><span id="index"></span></div>
+<div id="inspect" aria-live="polite">
+<div><h3>Operation</h3><p id="operation" class="mono"></p><p class="dim" id="location"></p></div>
+<div><h3>Readiness</h3><p id="readiness" class="mono"></p><p id="origin" class="dim"></p></div>
+<div><h3>Inputs</h3><div id="parents"></div></div></div>
+<p id="detail" class="dim"></p>
+</article>
+<section id="timing" hidden>
+<div class="spread"><h2>Measured time</h2><label>Cells <select id="cells"></select></label></div>
+<div id="timeRows"></div><p class="dim" id="rounds"></p>
+</section>
+<footer>Modeled units express relative cost. A lane shows available work, not a hardware execution port. A recorded path identifies actual control flow, never the predictor’s guess. Local liveness excludes inputs from outside each window.</footer>
+</main>
+<script id="payload" type="application/json">STX_GRAPH_PAYLOAD</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('payload').textContent);
+const names=['Transport','Transform','Decision','Opaque'];
+const styles=['--transport','--transform','--decision','--opaque'];
+const how=k=>k==='store'||k==='load'?0:k==='predicate'||k==='select'||k==='jump'?2:k==='barrier'?3:1;
+const tag=(n,t,c)=>{const el=document.createElement(n);el.textContent=t;if(c)el.className=c;return el};
+const label=row=>row.label;
+let current=0,focus=0,models=[],showAll=false,hit=[];
+function model(row,weight,guard){
+ const times=[],start=[],previous=[],refs=[],kinds=[],durations=[];
+ let end=0;
+ row.nodes.forEach((n,i)=>{
+  const inputs=n[2].slice();if(guard&&n[5]>=0&&!inputs.includes(n[5]))inputs.push(n[5]);
+  const d=n[1]==='load'?weight:data.weights[n[1]];
+  let p=-1;
+  for(const k of inputs)if(p<0||times[k]>times[p])p=k;
+  start.push(p<0?0:times[p]);times.push(start[i]+d);
+  previous.push(p);refs.push(inputs);kinds.push(how(n[1]));durations.push(d);if(times[i]>times[end])end=i;
+ });
+ const chain=new Set(),sums=[0,0,0,0];
+ for(let i=end;i>=0;i=previous[i]){chain.add(i);sums[kinds[i]]+=durations[i]}
+ const order=start.map((s,i)=>i).sort((a,b)=>start[a]-start[b]||a-b);
+ const lanes=[],tail=[];
+ for(const i of order){
+  let k=tail.findIndex(v=>v<=start[i]);if(k<0)k=tail.length;
+  tail[k]=times[i];lanes[i]=k;
+ }
+ return {start,times,previous,refs,kinds,durations,end,span:times[end],chain,sums,lanes,count:tail.length};
+}
+function rebuild(id,initial=false){
+ current=id;const weight=Number($('weight').value);
+ models=data.rows.map(row=>model(row,weight,$('guard').checked));
+ const limit=Math.max(1,...models.map(m=>m.span));const matrix=$('matrix');matrix.replaceChildren();
+ for(const [k,h] of ['Window','Relative cost','Span','Load depth','Live peak'].entries())
+   matrix.append(tag('div',h,'th '+(k<2?'first':'')+(k>2?' optional':'')));
+ data.rows.forEach((r,i)=>{
+  const m=models[i],b=tag('button',label(r));
+  b.setAttribute('aria-pressed',String(i===id));b.onclick=()=>{rebuild(i,true);$('matrix').querySelectorAll('button')[i].focus({preventScroll:true})};
+  const bar=tag('div','','bar');bar.setAttribute('role','img');
+  bar.setAttribute('aria-label',m.sums.map((s,j)=>names[j]+' '+s).join(', '));
+  m.sums.forEach((v,j)=>{const a=tag('span','','part');a.style.width=(100*v/limit)+'%';a.style.background='var('+styles[j]+')';bar.append(a)});
+  matrix.append(b,bar,tag('div',m.span,'num'),tag('div',r.depth,'num optional'),tag('div',r.peak,'num optional'));
+ });
+ const row=data.rows[id],m=models[id];
+ $('selected').textContent=label(row);
+ $('scope').textContent=row.mode+' · '+row.nodes.length+' operations · start '+row.start;
+ $('context').textContent=m.chain.size+' on chain · '+m.count+' lanes · '+row.peak+' live peak';
+ $('site').max=row.nodes.length-1;
+ if(initial){const path=Array.from(m.chain).reverse();focus=path.find(i=>row.nodes[i][1]==='load')??path[0]}
+ const axis=$('axis');axis.replaceChildren();
+ for(let i=0;i<=4;i++)axis.append(tag('span',Math.round(i*m.span/4)+(i===4?' units':'')));
+ $('detail').textContent=m.sums.map((v,i)=>names[i]+' '+v).join('   ·   ');
+ inspect(focus);
+}
+function inspect(i){
+ const r=data.rows[current],m=models[current];focus=Math.max(0,Math.min(r.nodes.length-1,Number(i)));
+ const n=r.nodes[focus],p=m.previous[focus];$('site').value=focus;$('index').textContent=(focus+1)+' / '+r.nodes.length;
+ $('prev').disabled=focus===0;$('next').disabled=focus+1===r.nodes.length;
+ $('operation').textContent='#'+focus+'  '+n[0]+'  ·  '+names[m.kinds[focus]];
+ $('location').textContent=n[7]+' · site '+n[10];
+ $('readiness').textContent=m.start[focus]+' → '+m.times[focus]+' ('+m.durations[focus]+' units)';
+ $('origin').textContent=[m.chain.has(focus)?'On the highlighted chain':'Outside the highlighted chain',n[8],n[9]!=null?n[9]+' B':'',n[6]?n[6]+' external uses':''].filter(Boolean).join(' · ');
+ const parents=$('parents');parents.replaceChildren();
+ for(const k of m.refs[focus]){
+  const reasons=[];if(n[3].includes(k))reasons.push('value');if(n[4].includes(k))reasons.push('memory');
+  if($('guard').checked&&n[5]===k)reasons.push('branch');
+  const button=tag('button','#'+k+' '+(reasons.join('+')||'order')+(p===k?' •':''));
+  button.onclick=()=>inspect(k);parents.append(button);
+ }
+ if(!m.refs[focus].length)parents.append(tag('small','No local predecessor'));
+ draw();
+}
+function draw(){
+ if(!models.length)return;
+ const canvas=$('chart'),r=data.rows[current],m=models[current],ratio=Math.min(2,devicePixelRatio||1);
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ canvas.width=Math.floor(w*ratio);canvas.height=Math.floor(h*ratio);
+ const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);
+ // Resolve light-dark and custom properties through a temporary swatch.
+ const probe=tag('span','');document.body.append(probe);
+ function ink(v){probe.style.color='var('+v+')';return getComputedStyle(probe).color}
+ const palette=styles.map(ink),rail=ink('--rail'),fg=ink('--fg');probe.remove();
+ const x=t=>5+(w-10)*t/Math.max(1,m.span);
+ const step=Math.min(29,(h-20)/Math.max(1,m.count)),height=Math.max(1,Math.min(14,step*.62));
+ const y=i=>(h-step*m.count)/2+(m.lanes[i]+.5)*step;
+ ctx.strokeStyle=rail;ctx.lineWidth=1;
+ for(let j=0;j<=4;j++){const a=x(j*m.span/4);ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a,h-8);ctx.stroke()}
+ hit=[];
+ const active=new Set([...m.refs[focus],focus]);
+ for(const [i,row] of m.refs.entries())if(row.includes(focus))active.add(i);
+ function wire(j,i,strong){
+  const a=x(m.times[j]),b=x(m.start[i]),c=Math.min((b-a)*.5,55);
+  ctx.globalAlpha=strong?.88:.14;ctx.strokeStyle=strong?fg:palette[m.kinds[j]];
+  ctx.lineWidth=strong?1.25:.7;ctx.beginPath();ctx.moveTo(a,y(j));
+  ctx.bezierCurveTo(a+c,y(j),b-c,y(i),b,y(i));ctx.stroke();
+ }
+ let budget=16000;
+ for(let i=0;i<m.refs.length;i++)for(const j of m.refs[i]){
+  if(i===focus||j===focus)continue;
+  if(showAll&&budget-->0)wire(j,i,false);
+  else if(!showAll&&m.chain.has(i)&&m.previous[i]===j)wire(j,i,true);
+ }
+ for(const j of m.refs[focus])wire(j,focus,true);
+ for(const [i,row] of m.refs.entries())if(row.includes(focus))wire(focus,i,true);
+ for(const [i,n] of r.nodes.entries()){
+  const a=x(m.start[i]),b=x(m.times[i]),v=y(i);
+  ctx.globalAlpha=active.has(i)||m.chain.has(i)?1:showAll?.72:.18;
+  ctx.fillStyle=palette[m.kinds[i]];ctx.fillRect(a,v-height/2,Math.max(.85,b-a-.7),height);
+  hit.push({a,b,v,i});
+ }
+ ctx.globalAlpha=1;const a=x(m.start[focus]),b=x(m.times[focus]);ctx.strokeStyle=fg;ctx.lineWidth=1.65;
+ ctx.strokeRect(a-2,y(focus)-height/2-3,Math.max(5,b-a+3),height+6);
+}
+function showTimes(){
+ const row=data.timing.times[Number($('cells').value)];
+ const cells=$('timeRows');cells.replaceChildren();
+ const values=['serial','quartets','striped'].map(k=>row.stats[k]);
+ const largest=Math.max(...values.map(k=>k.median_ns));
+ for(const [i,s] of values.entries()){
+  const track=tag('div','','meter'),bar=tag('i','');bar.style.width=100*s.median_ns/largest+'%';track.append(bar);
+  const t=s.median_ns<1e6?(s.median_ns/1000).toFixed(1)+' µs':(s.median_ns/1e6).toFixed(2)+' ms';
+  cells.append(tag('span',label(data.rows[i])),track,tag('span',t,'num'),tag('span',i?s.median_paired_speedup.toFixed(2)+'×':'base','num optional'));
+ }
+ $('rounds').textContent=[row.rounds+' rounds',row.steps_per_lane.toLocaleString()+' steps per lane','median elapsed time','paired speedup over serial'].join(' · ');
+}
+$('title').textContent=document.title=data.title;
+for(const [i,name] of names.entries()){
+ const k=tag('span','','key'),dot=tag('i','','swatch');dot.style.background='var('+styles[i]+')';
+ k.append(dot,tag('span',name));$('legend').append(k);
+}
+$('guard').onchange=()=>rebuild(current);
+$('guard').disabled=data.rows.every(r=>r.mode!=='observed');
+$('weight').onchange=()=>rebuild(current);
+$('site').oninput=e=>inspect(e.target.value);
+$('prev').onclick=()=>inspect(focus-1);$('next').onclick=()=>inspect(focus+1);
+for(const key of ['path','all'])$(key).onclick=()=>{
+ showAll=key==='all';$('path').setAttribute('aria-pressed',String(!showAll));$('all').setAttribute('aria-pressed',String(showAll));draw();
+};
+$('chart').onclick=e=>{
+ const rect=$('chart').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ let best=Infinity,k=focus;
+ for(const t of hit){const d=Math.hypot(Math.max(0,t.a-x,x-t.b),y-t.v);if(d<best){best=d;k=t.i}}
+ inspect(k);
+};
+if(data.timing){
+ $('platform').textContent=data.timing.os+' / '+data.timing.arch;
+ $('timing').hidden=false;
+ data.timing.times.forEach((s,i)=>{const opt=tag('option',s.cells.toLocaleString());opt.value=i;$('cells').append(opt)});
+ $('cells').selectedIndex=Math.min(2,data.timing.times.length-1);$('cells').onchange=showTimes;showTimes();
+}
+for(const r of data.rows){if(model(r,8,false).span!==r.span||model(r,8,true).span!==r.guarded)throw Error('span mismatch')}
+rebuild(0,true);new ResizeObserver(draw).observe($('chart'));matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+</script>
+</html>

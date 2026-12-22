@@ -1,0 +1,74 @@
+{
+  "format": "stx.codegen.1",
+  "inputs": 60,
+  "successful": 60,
+  "variants": {
+    "A": {
+      "instructions": 350758,
+      "bytes": 3374048
+    },
+    "B": {
+      "instructions": 350758,
+      "bytes": 3374048
+    }
+  },
+  "flags": [
+    "-mllvm",
+    "-stx-serial-regions",
+    "-mllvm",
+    "-stx-leaves",
+    "-mllvm",
+    "-stx-reuse-constraint-slot"
+  ],
+  "verified": false,
+  "coverage": {},
+  "compiler_instructions": {
+    "A": {
+      "InlinerPass": 42408154761,
+      "InstCombinePass": 33081398078,
+      "AArch64 Instruction Selection": 25929690471,
+      "EarlyCSEPass": 14357774592,
+      "SimplifyCFGPass": 11485264254,
+      "SROAPass": 9660650293,
+      "PostOrderFunctionAttrsPass": 8943454486,
+      "GVNPass": 7901167128,
+      "JumpThreadingPass": 6148033114,
+      "DSEPass": 7034122603,
+      "Greedy Register Allocator": 4114798252,
+      "Machine Instruction Scheduler": 6833505592,
+      "Register Coalescer": 914843612,
+      "Virtual Register Rewriter": 379564917,
+      "PostRA Machine Instruction Scheduler": 108417082,
+      "Front end": 768388249621,
+      "Optimizer": 253481157946,
+      "Machine code generation": 94951590340,
+      "LLVM IR generation": 52519350614,
+      "Total": 1169340348521
+    },
+    "B": {
+      "InlinerPass": 42439221609,
+      "InstCombinePass": 33092606853,
+      "AArch64 Instruction Selection": 25943812403,
+      "EarlyCSEPass": 14353020112,
+      "SimplifyCFGPass": 11502962308,
+      "SROAPass": 9669724409,
+      "PostOrderFunctionAttrsPass": 8952844421,
+      "GVNPass": 7902501396,
+      "JumpThreadingPass": 6152564739,
+      "DSEPass": 7037997183,
+      "Greedy Register Allocator": 4116225986,
+      "Machine Instruction Scheduler": 6708852118,
+      "Register Coalescer": 916555734,
+      "Virtual Register Rewriter": 383077019,
+      "PostRA Machine Instruction Scheduler": 108428332,
+      "Front end": 768812999239,
+      "Optimizer": 253470569786,
+      "Machine code generation": 94934224053,
+      "LLVM IR generation": 52524131508,
+      "Total": 1169741924586
+    }
+  },
+  "failures": [],
+  "differences": [],
+  "diagnostics": []
+}

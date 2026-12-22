@@ -1,0 +1,236 @@
+{
+  "format": "stx.contacts.1",
+  "seed": 35017,
+  "per_shape": 1024,
+  "shapes": {
+    "chain": {
+      "degree1": {
+        "mean_positive": 0.23731060635335793,
+        "max_positive": 0.34916901613827916,
+        "mean_energy": 0.36234277590848685,
+        "max_energy": 0.8225458839532831,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "degree2": {
+        "mean_positive": 0.06283961263247838,
+        "max_positive": 0.14548514787685332,
+        "mean_energy": 0.2102909108397085,
+        "max_energy": 0.718465911850452,
+        "increased": 0,
+        "raw_clipped": 959
+      },
+      "degree3": {
+        "mean_positive": 0.06018003880244495,
+        "max_positive": 0.1288844949894507,
+        "mean_energy": 0.18105465171722598,
+        "max_energy": 0.7212454692623615,
+        "increased": 0,
+        "raw_clipped": 1009
+      },
+      "degree4": {
+        "mean_positive": 0.04855092570168581,
+        "max_positive": 0.16857121482814913,
+        "mean_energy": 0.2087475823786215,
+        "max_energy": 0.8683909875373421,
+        "increased": 0,
+        "raw_clipped": 1016
+      },
+      "reobserve3": {
+        "mean_positive": 0.04281753486660001,
+        "max_positive": 0.12801355443352863,
+        "mean_energy": 0.20281819867972303,
+        "max_energy": 0.7129884604993149,
+        "increased": 0,
+        "raw_clipped": null
+      },
+      "reobserve4": {
+        "mean_positive": 0.03295944133478355,
+        "max_positive": 0.11439709151375582,
+        "mean_energy": 0.19883276402303812,
+        "max_energy": 0.7106594937921673,
+        "increased": 0,
+        "raw_clipped": null
+      }
+    },
+    "ramp": {
+      "degree1": {
+        "mean_positive": 0.07119581114332428,
+        "max_positive": 0.2519598145307534,
+        "mean_energy": 0.980124825972561,
+        "max_energy": 0.9981207364045203,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "degree2": {
+        "mean_positive": 0.0635089540672575,
+        "max_positive": 0.17209600201190572,
+        "mean_energy": 0.9468044282364549,
+        "max_energy": 0.9943904453110306,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "degree3": {
+        "mean_positive": 0.05856537724382836,
+        "max_positive": 0.14270888720364838,
+        "mean_energy": 0.9063215032687356,
+        "max_energy": 0.9890655068886609,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "degree4": {
+        "mean_positive": 0.054206171734912836,
+        "max_positive": 0.11231566845191385,
+        "mean_energy": 0.8612743448330821,
+        "max_energy": 0.9821254910836689,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "reobserve3": {
+        "mean_positive": 0.06170357197602441,
+        "max_positive": 0.16316317156806748,
+        "mean_energy": 0.9362236246576779,
+        "max_energy": 0.9930380947027566,
+        "increased": 0,
+        "raw_clipped": null
+      },
+      "reobserve4": {
+        "mean_positive": 0.060503681282686815,
+        "max_positive": 0.156285843522915,
+        "mean_energy": 0.9262899868698288,
+        "max_energy": 0.9917049727877542,
+        "increased": 0,
+        "raw_clipped": null
+      }
+    },
+    "hub": {
+      "degree1": {
+        "mean_positive": 0.1590846106573121,
+        "max_positive": 0.3067084015079059,
+        "mean_energy": 0.8894232447143775,
+        "max_energy": 0.9689867254384169,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "degree2": {
+        "mean_positive": 0.13082106705831756,
+        "max_positive": 0.21007014042190705,
+        "mean_energy": 0.7562361333704108,
+        "max_energy": 0.9016947345673992,
+        "increased": 0,
+        "raw_clipped": 931
+      },
+      "degree3": {
+        "mean_positive": 0.1219003921346446,
+        "max_positive": 0.1975461513379851,
+        "mean_energy": 0.6318330436500723,
+        "max_energy": 0.9227538630211677,
+        "increased": 0,
+        "raw_clipped": 942
+      },
+      "degree4": {
+        "mean_positive": 0.13027397201145333,
+        "max_positive": 0.2573340340564516,
+        "mean_energy": 0.5630226422550281,
+        "max_energy": 1.4234685883824763,
+        "increased": 64,
+        "raw_clipped": 946
+      },
+      "reobserve3": {
+        "mean_positive": 0.1247262456377027,
+        "max_positive": 0.1896172161695173,
+        "mean_energy": 0.7195131721217789,
+        "max_energy": 0.897504673399301,
+        "increased": 0,
+        "raw_clipped": null
+      },
+      "reobserve4": {
+        "mean_positive": 0.11936334089030257,
+        "max_positive": 0.1741201042726926,
+        "mean_energy": 0.6860967615457847,
+        "max_energy": 0.8936824133318236,
+        "increased": 0,
+        "raw_clipped": null
+      }
+    },
+    "mesh": {
+      "degree1": {
+        "mean_positive": 0.2984160240154612,
+        "max_positive": 0.36073166342529517,
+        "mean_energy": 0.3020862043446864,
+        "max_energy": 0.5877172634818503,
+        "increased": 0,
+        "raw_clipped": 0
+      },
+      "degree2": {
+        "mean_positive": 0.058815689136882225,
+        "max_positive": 0.14246237298909925,
+        "mean_energy": 0.09334305773538297,
+        "max_energy": 0.2987832792061798,
+        "increased": 0,
+        "raw_clipped": 985
+      },
+      "degree3": {
+        "mean_positive": 0.045653137405732847,
+        "max_positive": 0.10160392367283883,
+        "mean_energy": 0.056792634415142866,
+        "max_energy": 0.21637436462398474,
+        "increased": 0,
+        "raw_clipped": 1012
+      },
+      "degree4": {
+        "mean_positive": 0.0603739641056897,
+        "max_positive": 0.13216595825680175,
+        "mean_energy": 0.05957513436006271,
+        "max_energy": 0.3139084080457211,
+        "increased": 0,
+        "raw_clipped": 1018
+      },
+      "reobserve3": {
+        "mean_positive": 0.044563754884290756,
+        "max_positive": 0.1160426530471124,
+        "mean_energy": 0.08654513346016346,
+        "max_energy": 0.2784276650622922,
+        "increased": 0,
+        "raw_clipped": null
+      },
+      "reobserve4": {
+        "mean_positive": 0.03594922036430787,
+        "max_positive": 0.09950569517454505,
+        "mean_energy": 0.0824451787623405,
+        "max_energy": 0.2650671439448863,
+        "increased": 0,
+        "raw_clipped": null
+      }
+    }
+  },
+  "star": {
+    "leaves": 63,
+    "fast": 36,
+    "slow_approach": 0.001,
+    "filters": {
+      "2": {
+        "response": 3.5771272076756775,
+        "low": -1.470171474553144,
+        "high": 2.1033786059148576,
+        "quotient": 1.216015756544527,
+        "energy_ratio": 0.9409928416370879
+      },
+      "3": {
+        "response": 7.379937019478663,
+        "low": -3.6410326185481052,
+        "high": 3.7315244639110796,
+        "quotient": 2.157287580698593,
+        "energy_ratio": 1.0210019993001043
+      },
+      "4": {
+        "response": 12.239990477950586,
+        "low": -6.415428849984364,
+        "high": 5.812321637488271,
+        "quotient": 3.3602484466729066,
+        "energy_ratio": 1.2829096696562454
+      }
+    },
+    "safe_extra_returns": 0.9409928416370879
+  }
+}

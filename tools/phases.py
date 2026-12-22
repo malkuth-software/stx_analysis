@@ -7,10 +7,7 @@ import json
 from pathlib import Path
 
 
-def inspect(data):
-    totals = Counter()
-    headers = Counter()
-    events=[]
+def complete(data):
     async_open = {}
     for e in data["traceEvents"]:
         # LLVM 23 writes some nested sources as adjacent b/e pairs with
@@ -26,12 +23,20 @@ def inspect(data):
             e=dict(first,dur=e['ts']-first['ts'],ph='X')
         if e.get("ph") != "X" or "dur" not in e:
             continue
+        yield e
+    if any(async_open.values()):
+        raise ValueError("unmatched async start")
+
+
+def inspect(data):
+    totals = Counter()
+    headers = Counter()
+    events=[]
+    for e in complete(data):
         if e['name'].startswith("Total "):
             totals[e["name"][6:]] += e["dur"]
         else:
             events.append((e['ts'], -e['dur'], len(events), e))
-    if any(async_open.values()):
-        raise ValueError("unmatched async start")
     # Split at each endpoint. Last-starting interval owns the segment
     # (earliest end breaks ties). Inclusive summaries stay separate.
     lanes = {}

@@ -1,5 +1,5 @@
 // LLVM legacy MachineFunction pass. Compile as a test plug-in or include
-// once through the explicit TargetPassConfig installation in integrate.py.
+// once through the explicit scheduler installation in install.py.
 // The pass owns no LLVM storage. Borrowed instructions survive only until
 // the final commit of a fully checked, stack-free plan.
 #include "LeafPlan.hpp"
@@ -43,7 +43,9 @@ struct Leaf {
 
 [[nodiscard]] bool permitted(const MachineFunction& function) {
     const Triple& triple = function.getTarget().getTargetTriple();
-    if (triple.getArch() != Triple::aarch64 || !(triple.isOSDarwin() || triple.isOSLinux())) return false;
+    const bool arm = triple.getArch() == Triple::aarch64;
+    const bool x86 = triple.getArch() == Triple::x86_64;
+    if ((!arm && !x86) || !(triple.isOSDarwin() || triple.isOSLinux() || triple.isOSWindows())) return false;
     const Function& source = function.getFunction();
     if (source.getCallingConv() != CallingConv::C || source.isVarArg() ||
         source.hasFnAttribute(Attribute::Naked) || source.arg_size() > 8U ||
@@ -51,12 +53,12 @@ struct Leaf {
     for (const Argument& input : source.args()) {
         if (!(*input.getType()).isIntegerTy(32)) return false;
     }
-    if (function.size() != 1U || function.getFrameInfo().hasCalls() ||
+    if (function.empty() || &function.front() != &function.back() || function.getFrameInfo().hasCalls() ||
         function.getFrameInfo().getNumObjects() != 0U || function.getRegInfo().isSSA()) return false;
     const MachineBasicBlock& block = function.front();
     if (block.empty() || !block.succ_empty() || block.isEHPad() || block.hasAddressTaken()) return false;
     const MachineInstr& last = block.back();
-    if (!last.isReturn() || last.getNumOperands() != 1U) return false;
+    if (!last.isReturn() || last.getNumOperands() != (x86 ? 2U : 1U)) return false;
     return true;
 }
 
@@ -228,21 +230,35 @@ void install_leaf(MachineFunction& function, const Leaf& data, const leaf::Plan&
     function.getProperties().set(MachineFunctionProperties::Property::NoVRegs);
 }
 
+#include "X86Leaf.inc"
+
+// No analysis or IR changes on refusal. The standalone pass invalidates
+// analyses normally. The in-pipeline caller refreshes the two mutable
+// analyses it promises to preserve, only after a successful commit.
+[[nodiscard]] bool stxLowerLeaf(MachineFunction& function) {
+    if (!permitted(function)) return false;
+    IntelLeaf machine{};
+    Leaf& data = machine.data;
+    leaf::Plan plan{};
+    const bool x86 = function.getTarget().getTargetTriple().getArch() == Triple::x86_64;
+    const bool admitted = x86 ? x86_inspect(function, machine) : inspect_leaf(function, data);
+    if (!admitted || !leaf::choose(data.code, plan)) return false;
+    if (x86) (*machine.return_copy).eraseFromParent();
+    install_leaf(function, data, plan);
+    if (StxLeafReport) {
+        errs() << "stx-leaf " << data.code.size << " " << plan.finish << " " << plan.peak << "\n";
+    }
+    return true;
+}
+
 class StxLeafPass final : public MachineFunctionPass {
 public:
     static char ID;
     StxLeafPass() : MachineFunctionPass(ID) {}
 
     bool runOnMachineFunction(MachineFunction& function) override {
-        if (!permitted(function)) return false;
-        Leaf data{};
-        leaf::Plan plan{};
-        if (!inspect_leaf(function, data) || !leaf::choose(data.code, plan)) return false;
-        install_leaf(function, data, plan);
-        if (StxLeafReport) {
-            errs() << "stx-leaf " << data.code.size << " " << plan.finish << " " << plan.peak << "\n";
-        }
-        return true;
+        const bool changed = stxLowerLeaf(function);
+        return changed;
     }
 };
 

@@ -22,3 +22,10 @@ __pycache__/
 /walk-results/
 /cases/
 /tmp/
+private_property_list.cpp
+*.log
+/out-*/
+/trial-*/
+/profiles/
+/gf-*/
+/corpus-*/

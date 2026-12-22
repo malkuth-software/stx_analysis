@@ -24,11 +24,16 @@ def output(args):
 def machine(toy):
     text=output(['llc','-O3','-stop-after=virtregrewriter',toy/'walk.bc','-o','-'])
     listing=output(['llvm-objdump','-d','--no-show-raw-insn',toy/'walk.o'])
-    sections=re.split(r'(?m)^[0-9a-f]+ <([^>]+)>:\s*$',listing)
+    symbols=output(['llvm-nm','-n',toy/'walk.o'])
+    parts=re.split(r'(?m)^([0-9a-f]+) <[^>]+>:\s*$',listing)
+    sections={int(key,16):text for key,text in zip(parts[1::2],parts[2::2])}
     report={}
     for name in KERNELS:
         body,=[s for s in re.split(r'(?m)^name:\s+',text)[1:] if name in s.splitlines()[0]]
-        asm,=[s for k,s in zip(sections[1::2],sections[2::2]) if name in k]
+        # Mach-O can print a section alias (ltmp0) for the first function.
+        # Resolve the symbol address independently before counting its body.
+        address,=re.findall(r'(?m)^([0-9a-f]+) [Tt] \S*'+name+r'\S*$',symbols)
+        asm=sections[int(address,16)]
         report[name]=dict(post_ra_spill_slots=body.count('type: spill-slot'),
                           static_instructions=len(re.findall(r'(?m)^\s*[0-9a-f]+:\s+[a-zA-Z]',asm)))
         if not report[name]['static_instructions']:

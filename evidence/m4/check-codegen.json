@@ -1,0 +1,21 @@
+{
+  "format": "stx.llc.1",
+  "inputs": 31,
+  "variants": {
+    "A": {
+      "instructions": 1402212,
+      "bytes": 42607984,
+      "regions": 0,
+      "ordered": 0,
+      "elided_sites": 0
+    },
+    "B": {
+      "instructions": 1402212,
+      "bytes": 42607984,
+      "regions": 239328,
+      "ordered": 47682,
+      "elided_sites": 115038
+    }
+  },
+  "differing_objects": 0
+}

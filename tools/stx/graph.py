@@ -61,6 +61,7 @@ class Observation:
     address: int | None
     guard: int
     missing: int
+    arguments: tuple = ()
 
 
 def replay(fn, stream, limit=5000000, outcomes=None):
@@ -84,12 +85,14 @@ def replay(fn, stream, limit=5000000, outcomes=None):
         if index + len(local) > limit:
             raise ValueError("expanded event budget exceeded")
         phis = {}
+        selected_args = {}
         for key in local:
             if sites[key]['kind'] != 'phi':
                 break
             options = {b: source for b, source in sites[key]['incoming']}
             source = options[prior]
             phis[key] = (definitions[source],) if source >= 0 else ()
+            if source<=-2: selected_args[key]=(-2-source,)
         for key in local:
             site = sites[key]
             parents = phis[key] if key in phis else tuple(definitions[k] for k in site["uses"])
@@ -99,7 +102,8 @@ def replay(fn, stream, limit=5000000, outcomes=None):
                 if not event or event[:2] != (2, key):
                     raise ValueError("missing memory event")
                 address = event[2]
-            yield Observation(index, key, parents, address, guard, 0)
+            arguments=selected_args.get(key,tuple(site.get('arguments',())))
+            yield Observation(index, key, parents, address, guard, 0, arguments)
             definitions[key] = index
             if site['kind'] == 'predicate':
                 guard = index
@@ -116,7 +120,7 @@ def static(fn, local):
         site = fn["sites"][k]
         inputs = tuple(p for p in site["uses"] if p in known)
         missing = len(site["uses"]) - len(inputs) + bool(site.get("incoming"))
-        yield Observation(k, k, inputs, None, -1, missing)
+        yield Observation(k, k, inputs, None, -1, missing, tuple(site.get('arguments',())))
 
 
 def windows(source, size, stride):
@@ -208,12 +212,22 @@ def region(fn, items, dynamic=False):
         node = dict(site=item.site, kind=kind, op=site["op"], deps=sorted(deps), data=data,
                     memory=sorted(memory), guard=max(-1, item.guard - start), cut=cut,
                     line=site['line'], column=site['column'])
-        for field in ("file", "object", "bytes", "callee", "inlined_at"):
+        if 'address_source' in site:
+            pointer=site['address_source']
+            if dynamic:
+                pointer=item.inputs[site['uses'].index(pointer)]
+            node['address_inputs']=[pointer-start] if pointer-start in data else []
+        if item.arguments: node['arguments']=list(item.arguments)
+        for field in ("file", "object", "bytes", "callee", "inlined_at","result"):
             if field in site:
                 node[field] = site[field]
         nodes.append(node)
-    return dict(format="stx.region.1", function=fn['function'], start=start, nodes=nodes,
+    result=dict(format="stx.region.1", function=fn['function'], start=start, nodes=nodes,
                 mode="observed" if dynamic else "basic-block")
+    if 'arguments' in fn:
+        result['arguments']=fn['arguments']
+        result['closed_call']=start==0 and nodes[-1]['op']=='ret' and not any(n['cut'] for n in nodes)
+    return result
 
 
 def location(node):

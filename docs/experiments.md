@@ -2,7 +2,7 @@
 
 Keep the clock separate from verification. Sanitized and traced runs check behavior. Never compare their execution times to release builds. Use a fresh output path for every experiment. All executable input, LLVM files, Ninja files and compilation databases must be trusted.
 
-## Scheduling
+## Historical controls, outside compiler dispatch
 
 ```sh
 python3 -B bench/oracle.py --count 1024 --seed 1205509
@@ -10,9 +10,13 @@ python3 -B bench/oracle.py --count 4096 --seed 401321
 python3 -B research/projection.py
 ```
 
-The independent enumerator tries every legal order on small generated DAGs with six to eight operations and a two-to-four-value budget. The [first run](../evidence/oracle-first.json) and the [held-out run](../evidence/oracle-heldout.json) include gains and regressions. Of the latter 4,096, 591 have no feasible order under the imposed limit. For all 4,096, cut merging agreed with independent enumeration on feasibility and all three objective terms. The exact planner expanded 187,476 transitions and merged 38,981. The enumerator visited 1,423,950 prefixes. These counters have different definitions. Compare wall time separately.
+The installed analyzer and native compiler path never invoke these comparisons. The recorded first experiment used a four-start reference problem with a variable temporary limit, before the carried-value contracts. The independent enumerator tries every legal order on small generated DAGs with six to eight operations and a two-to-four-value budget. The [first run](../evidence/oracle-first.json) and the [held-out run](../evidence/oracle-heldout.json) include gains and regressions. Of the latter 4,096, 591 have no feasible order under the imposed limit. For all 4,096, cut merging agreed with independent enumeration on feasibility and all three objective terms. The original exact control expanded 187,476 transitions and merged 38,981. A [subsequent pass](../evidence/oracle-tight.json) retaining the same small cases and tighter lower bounds expanded 126,716 transitions. Runs with the current tighter bounds reproduce the second set of search counts. The enumerator visited 1,423,950 prefixes. These counters have different definitions. Compare wall time separately.
 
 The baseline list rules use source order, longest remaining path, or path plus a reward for releasing values. The CONT-inspired candidate observes intervals between a definition and its last consumer in the unrestricted schedule. An incidence matrix measures endpoint separation. Its transpose returns a filtered correction to producing and consuming operations. This influences the order of ready operations. No real-valued field can authorize a discrete dependency violation. The second-degree rule improved the lexicographic result against the release rule in 250 feasible cases, lost in 27 and tied in 3,228, including joint failures. The portfolio attained the best finish in 3,234 of 3,505 feasible cases. This distribution is synthetic. A compiler should charge for planning time and retain cheap fallback paths.
+
+## Separate CONT study
+
+FIR enters only as a proposed improvement to a one-sided mechanical response. None of the following filters sets a priority or picks an order in the installed analyzer or compiler. See the [energy counterexample and fixed-work correction](contacts.md).
 
 ### Why a better filter can be a worse correction
 
@@ -48,7 +52,7 @@ Run `bench/selfbuild.sh LLVM_SOURCE STOCK_BIN TRIAL_BIN FRESH_OUTPUT 4` with the
 
 ## Isolated machine-code research
 
-The scripts require an AArch64 worker for native execution. The verifier-only tests can cross-compile on suitable x86-64 workers. Use the matching llc for the bitcode and MIR. Read [LLVM MIR limitations](https://llvm.org/docs/MIRLangRef.html) before attempting other pass boundaries.
+The text-MIR demonstration requires a native Arm64 worker. The integrated machine test can also run natively on x86-64. The verifier can cross-compile without executing the result. Use the matching llc for the bitcode and MIR. Read [LLVM MIR limitations](https://llvm.org/docs/MIRLangRef.html) before attempting other pass boundaries.
 
 ```sh
 sh research/mir.sh out-mir
@@ -58,8 +62,31 @@ cmake --build build-pass -j 2
 python3 -B bench/machine_cases.py cases --llc "$(command -v llc)" --plugin build-pass/stx-leaf.so
 ```
 
-For the plug-in use a shared-LLVM llc with the same LLVM ABI. Add `--execute` on a matching native host, and pass `--triple aarch64-linux-gnu` for Linux AArch64. The textual prototype takes one simple pre-allocation leaf and resumes after the virtual-register rewriter. It is a deliberately narrow grammar. Rejection means keep the original. The native pass accepts qualifying functions individually in a mixed module. It leaves every unrecognized function available to the normal pipeline. Neither branch models stack spills or the full ABI. Only the standalone prototype currently uses the exact cut solver.
+For the plug-in use a shared-LLVM llc with the same LLVM ABI. Add `--execute` on a matching native host, and pass `--triple aarch64-linux-gnu` for Linux AArch64. The textual prototype takes one simple pre-allocation leaf and resumes after the virtual-register rewriter. It is a deliberately narrow grammar. Rejection means keep the original. The native pass accepts qualifying functions individually in a mixed module. It leaves every unrecognized function available to the normal pipeline. Neither branch models stack spills or the full ABI. Both the current text and native adapters use the fixed budget. The exact cut solver is a separate lab comparison.
 
 The optional Z3 check compares 32-bit modular arithmetic on every possible input for a particular accepted leaf. It also asks if the scheduled result can finish sooner in the width and multiply model without a register limit. A satisfiable shorter schedule would be useful contrary evidence. These checks do not prove the compiler, ABI, emitter, speculative behavior or hardware optimality.
 
-For a disposable LLVM 23.1.7 source root, dry-run `research/integrate.py ROOT` for the ordered-region rule and `research/install.py ROOT leaves` for the native leaf pass. Add `--apply` deliberately. Rebuild Clang and llc. The options are off by default. Use `-stx-serial-regions` and `-stx-leaves` with llc, each preceded by `-mllvm` with Clang. Use `-stx-count-regions` and `-stx-leaf-report` only for coverage. The separate `constraints` installation probes a front-end cache insertion opportunity. It requires the append-only cache behavior of the checked source version. Keep all three experiments out of production builds.
+Use only a disposable, unmodified LLVM 23.1.7 source copy. The scripts validate input file digests. Check and apply the serial integration before installing the native scheduler hooks. Each step accepts a dry run without `--apply`.
+
+```sh
+python3 -B research/integrate.py ROOT --apply
+python3 -B research/install.py ROOT leaves --apply
+python3 -B research/install.py ROOT constraints --apply
+```
+
+ Rebuild Clang and llc. The options are off by default. Use `-stx-serial-regions` and `-stx-leaves` with llc, each preceded by `-mllvm` with Clang. Use `-stx-count-regions` and `-stx-leaf-report` only for coverage. The separate `constraints` installation probes a front-end cache insertion opportunity. It requires the append-only cache behavior of the checked source version. Keep all three experiments out of production builds.
+
+## Measure the micro handoff
+
+```sh
+python3 -B bench/machine_cases.py out-apple --llc /path/to/llc --integrated --execute
+python3 -B bench/machine_cases.py out-linux --llc /path/to/llc --integrated --triple aarch64-unknown-linux-gnu
+python3 -B bench/architecture.py out-apple out-linux
+python3 -B bench/regions.py scan out-regions --llc /path/to/llc --opt /path/to/opt --trial
+```
+
+Use `-stx-region-facts` for independent inspection of LLVM scheduling regions. `-stx-apply-regions` is the separate experimental movement switch. Run the observed and changed objects in separate directories. Check the verifier, disassembly, per-function spill slots, final linked application and tests before accepting any movement. Neither flag is required by the public inspection tool. Use `bench/codegen.py` for direct source comparisons with two corresponding Clang binaries and the same toolchain headers. The comparison exits nonzero on any differing object so changes receive explicit review.
+
+`bench/concepts.py` takes a trusted clang/test directory, the two Clang executables and an empty output path. Add `--lit /path/to/llvm-lit` for the full harness. Its compiler wrapper activates constraint slot reuse for the trial's cc1 calls. The separate direct invocation counts rechecks and skips unsupported recipes. The saved [full-suite results for the selection](../evidence/m4/lit.json) and [direct counts](../evidence/m4/constraints.json) have different units.
+
+To check the actual [Clang performance study](https://compiler-research.org/assets/presentations/Ezzeldin_Ibrahim-CRCon26_Improving_Clang_Performance.pdf), retain its compiler version, flags, benchmark populations and averaging method. Those percentages cannot serve as the denominator for this project's GUI.Forms command replay or Clang bootstrap.

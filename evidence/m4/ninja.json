@@ -1,0 +1,80 @@
+{
+  "format": "stx.ninja-pair.1",
+  "order": "BA",
+  "targets": [
+    "gui_forms_core",
+    "gui_forms_controls",
+    "gui_forms_audio"
+  ],
+  "variants": {
+    "B": {
+      "ns": 305087055167,
+      "workers": 4,
+      "load_before": [
+        5.01904296875,
+        5.77392578125,
+        7.13232421875
+      ],
+      "load_after": [
+        5.4951171875,
+        5.56787109375,
+        6.62451171875
+      ],
+      "units": 704,
+      "prefix_units": 689
+    },
+    "A": {
+      "ns": 374767495792,
+      "workers": 4,
+      "load_before": [
+        5.4951171875,
+        5.56787109375,
+        6.62451171875
+      ],
+      "load_after": [
+        5.79931640625,
+        5.47509765625,
+        6.1650390625
+      ],
+      "units": 704,
+      "prefix_units": 0
+    }
+  },
+  "saving_pct": 18.593,
+  "differences": [],
+  "rebuilds": [
+    {
+      "unit": "property_list.cpp",
+      "times_ns": {
+        "B": 3628316916,
+        "A": 4078687667
+      }
+    },
+    {
+      "unit": "surface_root_band.cpp",
+      "times_ns": {
+        "B": 2297187375,
+        "A": 2549446292
+      }
+    }
+  ],
+  "member_timestamp_only": [
+    "libgui_forms_core.a",
+    "libgui_forms_controls.a",
+    "libgui_forms_audio.a"
+  ],
+  "archive_check_after_rebuilds": {
+    "libgui_forms_core.a": {
+      "digest": "696ecdea27a16bd699ffa250b3e270b4a3391b4ccb43a675d135d8edcac12f5c",
+      "members": 417
+    },
+    "libgui_forms_controls.a": {
+      "digest": "8cb78d2b6fa368e8ca52e036ed24e56791a484f9668b9dd04c81572a669108d4",
+      "members": 286
+    },
+    "libgui_forms_audio.a": {
+      "digest": "709448a0247ea7d3b883e1eb18c9ea63e9a689577027e66672439a4a6f288ca5",
+      "members": 4
+    }
+  }
+}

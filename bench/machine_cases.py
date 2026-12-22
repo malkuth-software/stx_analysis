@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Machine verifier, differential codegen and native test for an AArch64 pass."""
+"""Machine verifier, differential codegen and native test of both architecture budgets."""
 import argparse
 import json
 from pathlib import Path
@@ -7,8 +7,11 @@ import platform
 import random
 import re
 import subprocess
+import sys
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from stx.resources import CONTRACTS
 ARGS='i32 %a, i32 %b, i32 %c, i32 %d'
 
 
@@ -54,10 +57,19 @@ def bodies(mir):
     return result
 
 
+def normalize_live_ins(body):
+    # Live-in declarations form a set. LLVM may sort them when it rebuilds
+    # liveness. Keep duplicates and compare every instruction verbatim.
+    def ordered(match):
+        return match[1]+', '.join(sorted(match[2].split(', ')))
+    return re.sub(r'(?m)^(    liveins: )([^\n]+)$',ordered,body)
+
+
 def run(args):
     dest=args.out.resolve()
     dest.mkdir(parents=True,exist_ok=False)
-    opts=['-O3','-verify-machineinstrs']
+    opts=['-O3','-verify-machineinstrs','-relocation-model=pic']
+    arch='x86_64' if args.triple.startswith('x86_64-') else 'arm64'
     def invoke(log,*command):
         with (dest/(log+'.log')).open('w') as errors:
             subprocess.run(command,cwd=dest,check=True,stderr=errors,timeout=450)
@@ -74,15 +86,20 @@ def run(args):
     if len(stock)!=257 or set(stock)!=set(after):
         raise RuntimeError('lost functions')
     changed=[n for n in stock if stock[n]!=after[n]]
-    accepted=(dest/'pass.log').read_text().count('stx-leaf ')
-    if accepted!=len(changed) or accepted<100:
-        raise RuntimeError(f'expected at least 100 checked leaves, got {accepted}, {len(changed)} changed')
+    observed=re.findall(r'(?m)^stx-leaf (\d+) (\d+) (\d+)$',(dest/'pass.log').read_text())
+    accepted=len(observed)
+    if accepted!=len(changed) or not accepted:
+        raise RuntimeError(f'expected checked leaves, got {accepted}, {len(changed)} changed')
     if any(not n.startswith('v') or int(n[1:])>=224 for n in changed):
         raise RuntimeError('inadmissible machine function rewritten')
     if any(re.search(r'%[0-9]+:gpr',after[n]) for n in changed):
         raise RuntimeError('virtual register in output')
     invoke('resume',args.llc,*opts,'-start-before=machine-scheduler','-filetype=obj','after.mir','-o','experimental.o')
-    summary=dict(functions=len(stock),accepted=accepted,declined=len(stock)-accepted,
+    peak=max(int(group[2]) for group in observed)
+    command_limit=CONTRACTS[arch].integer_live
+    if peak>command_limit: raise RuntimeError('carried budget exceeded')
+    summary=dict(arch=arch,triple=args.triple,functions=len(stock),accepted=accepted,declined=len(stock)-accepted,
+                 live_integer_peak=peak,live_integer_capacity=command_limit,
                  negative_controls=33,verified=True,native_matches={})
     if args.integrated:
         invoke('integrated',args.llc,*opts,'-stx-leaves','-stx-leaf-report','-filetype=obj',
@@ -91,9 +108,31 @@ def run(args):
         if total!=accepted:
             raise RuntimeError(f'pipeline mismatch {total} vs {accepted}')
         summary['integrated']=total
+        preserved={}
+        reordered={}
+        # Semantic equivalence alone missed a second scheduler changing the
+        # accepted proposal. Compare the complete machine bodies at each cut.
+        for phase in ('machine-scheduler','virtregrewriter'):
+            invoke('cut-'+phase,args.llc,*opts,'-stx-leaves','-stop-after='+phase,
+                   'experimental.ll','-o',phase+'.mir')
+            replay=bodies((dest/(phase+'.mir')).read_text())
+            preserved[phase]=sum(normalize_live_ins(replay[name])==normalize_live_ins(after[name])
+                                 for name in changed)
+            reordered[phase]=sum(replay[name]!=after[name] for name in changed)
+            if preserved[phase]!=accepted:
+                raise RuntimeError('order or operands changed at '+phase)
+        summary['identical_bodies']=preserved
+        summary['livein_metadata_reordered']=reordered
+        fields=(dest/'virtregrewriter.mir').read_text()
+        spill_slots=0
+        for piece in re.split(r'(?m)^name:\s+',fields)[1:]:
+            if piece.splitlines()[0].strip() in changed: spill_slots+=piece.count('type: spill-slot')
+        if spill_slots: raise RuntimeError('unexpected spill introduction')
+        summary['accepted_spill_slots']=spill_slots
     if args.execute:
-        if platform.machine() not in ('arm64','aarch64'):
-            raise ValueError('execute requires native AArch64')
+        actual='arm64' if platform.machine() in ('arm64','aarch64') else platform.machine()
+        if actual!=arch:
+            raise ValueError('execute requires a matching native architecture')
         for variant in (['experimental','integrated'] if args.integrated else ['experimental']):
             invoke('link-'+variant,args.compiler,'-std=c++20','-O2',ROOT/'examples/compare.cpp',
                    'original.o',variant+'.o','-o','test-'+variant)

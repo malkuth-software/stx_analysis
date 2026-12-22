@@ -1,0 +1,46 @@
+{
+  "format": "stx.prefix.1",
+  "results": [
+    {
+      "mode": "A",
+      "ns": 215595352250,
+      "jobs": 3,
+      "units": 280,
+      "prefix_ns": 0,
+      "differences": 0,
+      "diagnostics": 0
+    },
+    {
+      "mode": "B",
+      "ns": 182087016708,
+      "jobs": 3,
+      "units": 280,
+      "prefix_ns": 1223226042,
+      "differences": 0,
+      "diagnostics": 0
+    },
+    {
+      "mode": "B",
+      "ns": 191069414500,
+      "jobs": 3,
+      "units": 280,
+      "prefix_ns": 1248188042,
+      "differences": 0,
+      "diagnostics": 0
+    },
+    {
+      "mode": "A",
+      "ns": 221696093458,
+      "jobs": 3,
+      "units": 280,
+      "prefix_ns": 0,
+      "differences": 0,
+      "diagnostics": 0
+    }
+  ],
+  "paired_wall_saving_pct": [
+    15.5422,
+    13.8147
+  ],
+  "combined_wall_saving_pct": 14.6664
+}

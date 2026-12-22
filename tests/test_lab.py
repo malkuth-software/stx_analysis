@@ -9,13 +9,17 @@ ROOT=Path(__file__).resolve().parents[1]
 for part in ('tools','research','bench'):
     sys.path.insert(0,str(ROOT/part))
 import oracle
+import contacts
 import phases
+import headers
+import retired
 import priroda
 import projection
 import scan_build
 import workflow
-from stx.frontier import solve
-from stx.scheduler import Profile, polynomial, schedule, validate
+from controls.frontier import solve
+from stx.repetition import components, facts, find
+from controls.scheduler import Profile, polynomial, schedule, validate
 
 
 class Measurements(unittest.TestCase):
@@ -28,12 +32,25 @@ class Measurements(unittest.TestCase):
             dict(ph='b',pid=1,tid=1,ts=2,name='Source',id=1,args=dict(detail='out.h')),
             dict(ph='e',pid=1,tid=1,ts=14,name='Source',id=1),
             dict(ph='X',pid=1,tid=1,ts=5,dur=2,name='instantiate')])
-        totals,headers,exclusive=phases.inspect(data)
+        totals,includes,exclusive=phases.inspect(data)
         self.assertEqual(totals,{'ExecuteCompiler':20})
-        self.assertEqual(headers,{'out.h':12})
+        self.assertEqual(includes,{'out.h':12})
         self.assertEqual(exclusive,{'ExecuteCompiler':8,'Source':10,'instantiate':2})
+        self.assertEqual(headers.inclusive(data),(20,{'out.h':12,'in.h':4}))
+        self.assertEqual(headers.union([(3,7),(2,6),(10,12)]),7)
         data['traceEvents'].pop(3)
         with self.assertRaises(ValueError): phases.inspect(data)
+
+    def test_instruction_report(self):
+        cells='  0.0010 (  3.3%)'*4
+        table=[cells+'  7  Greedy Register Allocator',cells+'  13 Total','Clang time report',
+               cells+'  8  Optimizer',cells+'  5  Front end',cells+'  13  Total']
+        counts,times=retired.read(table)
+        self.assertEqual(counts['Total'],13)
+        self.assertEqual(counts['Greedy Register Allocator'],7)
+        self.assertEqual(times['Total'],1000)
+        with self.assertRaises(ValueError):
+            retired.read(table[:2])
 
     def test_ninja(self):
         dot='''digraph ninja {
@@ -73,6 +90,38 @@ class Measurements(unittest.TestCase):
 
 
 class Proposals(unittest.TestCase):
+    def test_repeated_receiver(self):
+        def record(name,blocks):
+            sites=[]
+            for k,(next_blocks,targets) in enumerate(blocks):
+                for callee,root in targets:
+                    sites.append(dict(block=k,kind='barrier',op='call',callee=callee,line=k+1,column=2,
+                                      uses=[],pointer_inputs=[[1,root]],indirect_result=True))
+                sites.append(dict(block=k,kind='jump',op='br',uses=[],exits=next_blocks))
+            return json.dumps(dict(format=1,function=name,sites=sites))
+        producer=record('snapshot',[([],[])])
+        a=record('get_id',[([],[('snapshot','argument.1')])])
+        b=record('get_state',[([],[('snapshot','argument.1')])])
+        caller=record('items',[([1],[('snapshot','argument.0')]),([2],[('get_id','argument.0')]),
+                               ([1,3],[('get_state','argument.0')]),([],[])])
+        f=facts(StringIO('\n'.join((caller,producer,a,b))))
+        rows,n,cut=find(f,minimum=1)
+        self.assertEqual((n,cut,len(rows)),(2,0,1))
+        self.assertEqual(rows[0]['shared_roots'],['argument.0'])
+        self.assertEqual(rows[0]['incoming_sites'],2)
+        self.assertTrue(rows[0]['indirect_result'])
+        self.assertEqual(find(f,minimum=1,depth=1)[0],[])
+        f['get_state']['calls'][0]['origins']=[[1,'site.1']]
+        self.assertFalse(find(f,minimum=1)[0][0]['shared_roots'])
+
+    def test_components(self):
+        cycles=list(components({0:[1],1:[2,3],2:[1],3:[3,4],4:[]}))
+        self.assertEqual(set(cycles),{frozenset((1,2)),frozenset((3,))})
+        deep={i:[i+1] for i in range(5000)}
+        deep[5000]=[]
+        self.assertEqual(list(components(deep)),[])
+        with self.assertRaises(ValueError): list(components({0:[1]}))
+
     def test_heldout(self):
         for seed in (230,565,1233):
             result=oracle.sample(16,seed)
@@ -119,6 +168,14 @@ class Proposals(unittest.TestCase):
         for d in range(1,5):
             for x,y in zip(polynomial(identity,[1.,2.],d),[1.,2.]):
                 self.assertAlmostEqual(x,y)
+
+    def test_unilateral_return(self):
+        example=contacts.star()
+        self.assertGreater(example['filters']['3']['energy_ratio'],1.)
+        self.assertLessEqual(example['safe_extra_returns'],example['filters']['2']['energy_ratio'])
+        result=contacts.run(25,8)
+        for family in result['shapes'].values():
+            self.assertEqual(family['reobserve4']['increased'],0)
 
     def test_physical_replay(self):
         ops=[priroda.Op('%0','MOVi32imm',('4',)),

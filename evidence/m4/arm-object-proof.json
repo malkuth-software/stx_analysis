@@ -1,0 +1,18 @@
+{
+  "format": "stx.object-proof.1",
+  "inputs": "four i32 bit vectors",
+  "z3": "5.5.0",
+  "checked": 104,
+  "unsat": 104,
+  "mutation_detected": 104,
+  "failures": [],
+  "instructions": {
+    "mov": 413,
+    "mul": 365,
+    "and": 81,
+    "eor": 77,
+    "madd": 51,
+    "orr": 77,
+    "add": 26
+  }
+}

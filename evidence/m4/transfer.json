@@ -1,0 +1,282 @@
+{
+  "left_gate": {
+    "local": [
+      [
+        "mul",
+        3,
+        0,
+        []
+      ],
+      [
+        "mul",
+        3,
+        0,
+        []
+      ]
+    ],
+    "order": [
+      0,
+      1
+    ],
+    "finish": 19,
+    "pressure": {
+      "arm64": {
+        "architecture": "arm64",
+        "contract": {
+          "integer_live": 8,
+          "vector_live": 8,
+          "vector_bits": 128,
+          "issue": 2,
+          "memory": 1,
+          "stores": 1,
+          "heavy": 1,
+          "transform_cost": 1,
+          "load_cost": 8,
+          "store_cost": 2,
+          "multiply_cost": 3,
+          "divide_cost": 12
+        },
+        "available": {
+          "integer": 8,
+          "vector": 8
+        },
+        "peak": {
+          "integer": 6,
+          "vector": 0
+        },
+        "excess": {
+          "integer": 0,
+          "vector": 0
+        },
+        "fits": true,
+        "live_out": [
+          "arg.4",
+          "arg.5",
+          "v.0",
+          "v.1"
+        ],
+        "eligible": true,
+        "unresolved": []
+      },
+      "x86_64": {
+        "architecture": "x86_64",
+        "contract": {
+          "integer_live": 6,
+          "vector_live": 4,
+          "vector_bits": 128,
+          "issue": 4,
+          "memory": 2,
+          "stores": 1,
+          "heavy": 1,
+          "transform_cost": 1,
+          "load_cost": 8,
+          "store_cost": 2,
+          "multiply_cost": 3,
+          "divide_cost": 12
+        },
+        "available": {
+          "integer": 6,
+          "vector": 4
+        },
+        "peak": {
+          "integer": 6,
+          "vector": 0
+        },
+        "excess": {
+          "integer": 0,
+          "vector": 0
+        },
+        "fits": true,
+        "live_out": [
+          "arg.4",
+          "arg.5",
+          "v.0",
+          "v.1"
+        ],
+        "eligible": true,
+        "unresolved": []
+      }
+    },
+    "other_finish": 20,
+    "bound": {
+      "rule": "chain",
+      "operation": 0,
+      "finish": 19
+    },
+    "test": "16384 calls each, writes 7922 7766",
+    "consumers": [
+      {
+        "address": {
+          "event": 5,
+          "site": 5,
+          "source": "decision.cpp:12:23",
+          "op": "load",
+          "additional_units": 3,
+          "object": "argument.4"
+        },
+        "predicate": {
+          "event": 8,
+          "site": 8,
+          "source": "decision.cpp:13:21",
+          "op": "br",
+          "additional_units": 14,
+          "object": null
+        },
+        "tail": 16,
+        "breakdown": {
+          "transform": 5,
+          "transport": 10,
+          "decision": 1
+        }
+      },
+      {
+        "address": null,
+        "predicate": null,
+        "tail": 2,
+        "breakdown": {
+          "transform": 2
+        }
+      }
+    ]
+  },
+  "right_gate": {
+    "local": [
+      [
+        "mul",
+        3,
+        0,
+        []
+      ],
+      [
+        "mul",
+        3,
+        0,
+        []
+      ]
+    ],
+    "order": [
+      1,
+      0
+    ],
+    "finish": 19,
+    "pressure": {
+      "arm64": {
+        "architecture": "arm64",
+        "contract": {
+          "integer_live": 8,
+          "vector_live": 8,
+          "vector_bits": 128,
+          "issue": 2,
+          "memory": 1,
+          "stores": 1,
+          "heavy": 1,
+          "transform_cost": 1,
+          "load_cost": 8,
+          "store_cost": 2,
+          "multiply_cost": 3,
+          "divide_cost": 12
+        },
+        "available": {
+          "integer": 8,
+          "vector": 8
+        },
+        "peak": {
+          "integer": 6,
+          "vector": 0
+        },
+        "excess": {
+          "integer": 0,
+          "vector": 0
+        },
+        "fits": true,
+        "live_out": [
+          "arg.4",
+          "arg.5",
+          "v.0",
+          "v.1"
+        ],
+        "eligible": true,
+        "unresolved": []
+      },
+      "x86_64": {
+        "architecture": "x86_64",
+        "contract": {
+          "integer_live": 6,
+          "vector_live": 4,
+          "vector_bits": 128,
+          "issue": 4,
+          "memory": 2,
+          "stores": 1,
+          "heavy": 1,
+          "transform_cost": 1,
+          "load_cost": 8,
+          "store_cost": 2,
+          "multiply_cost": 3,
+          "divide_cost": 12
+        },
+        "available": {
+          "integer": 6,
+          "vector": 4
+        },
+        "peak": {
+          "integer": 6,
+          "vector": 0
+        },
+        "excess": {
+          "integer": 0,
+          "vector": 0
+        },
+        "fits": true,
+        "live_out": [
+          "arg.4",
+          "arg.5",
+          "v.0",
+          "v.1"
+        ],
+        "eligible": true,
+        "unresolved": []
+      }
+    },
+    "other_finish": 20,
+    "bound": {
+      "rule": "chain",
+      "operation": 1,
+      "finish": 19
+    },
+    "test": "16384 calls each, writes 7922 7766",
+    "consumers": [
+      {
+        "address": null,
+        "predicate": null,
+        "tail": 2,
+        "breakdown": {
+          "transform": 2
+        }
+      },
+      {
+        "address": {
+          "event": 5,
+          "site": 5,
+          "source": "decision.cpp:22:23",
+          "op": "load",
+          "additional_units": 3,
+          "object": "argument.4"
+        },
+        "predicate": {
+          "event": 8,
+          "site": 8,
+          "source": "decision.cpp:23:21",
+          "op": "br",
+          "additional_units": 14,
+          "object": null
+        },
+        "tail": 16,
+        "breakdown": {
+          "transform": 5,
+          "transport": 10,
+          "decision": 1
+        }
+      }
+    ]
+  }
+}

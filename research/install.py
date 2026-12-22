@@ -2,7 +2,8 @@
 """Install opt-in experiments into a disposable LLVM 23.1.7 checkout.
 
 Run integrate.py separately for the serial chain experiment. Neither command
-builds LLVM or touches a toolchain installation. One source file per command.
+builds LLVM or touches a toolchain installation. Apply the leaf patch to a fresh
+disposable tree after integrating the chain experiment.
 """
 import argparse
 import hashlib
@@ -10,7 +11,7 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 TARGETS={
-    'leaves':('llvm/lib/CodeGen/TargetPassConfig.cpp','dadbe27744a88c0ab0ea66d55b9d0f09e4feb1c9d78700e757c9a34def3eb01b'),
+    'leaves':('llvm/lib/CodeGen/MachineScheduler.cpp','2d33f6c0a8a58594a4e8ed0fd7a0fe9938b547619634417e7eacd48d7e12c3b2'),
     'constraints':('clang/lib/Sema/SemaConcept.cpp','bd9be9e1dfe6f1fc70a7b4c0f984618ef33e89bb9bc968c46c6fe9549e0bf01f')
 }
 
@@ -23,15 +24,54 @@ def insert_once(text,match,new):
 
 def leaves(text):
     anchor='using namespace llvm;'
-    hook='  addPass(&MachineSchedulerID);'
+    hook='bool MachineSchedulerLegacy::runOnMachineFunction(MachineFunction &MF) {'
     plan=(HERE/'LeafPlan.hpp').read_text().replace('#pragma once','',1)
+    folder=HERE.parent/'include/stx_analysis'
+    resources=(folder/'resources.hpp').read_text().replace('#pragma once','',1)
+    resources=insert_once(resources,'#include "resources.def"',(folder/'resources.def').read_text())
+    placement=(folder/'placement.hpp').read_text().replace('#pragma once','',1)
+    placement=insert_once(placement,'#include "resources.hpp"',resources)
+    plan=insert_once(plan,'#include <stx_analysis/placement.hpp>',placement)
     body=insert_once((HERE/'LeafPass.cpp').read_text(),'#include "LeafPlan.hpp"',plan)
+    body=insert_once(body,'#include "X86Leaf.inc"',(HERE/'X86Leaf.inc').read_text())
     option='''
 static cl::opt<bool> StxLeaves("stx-leaves", cl::Hidden, cl::init(false),
-                               cl::desc("Check and lower eligible AArch64 integer leaves"));
+                               cl::desc("Check and lower eligible Arm64 or x86-64 integer leaves"));
 '''
-    text=insert_once(text,anchor,anchor+'\n'+body+option)
-    return insert_once(text,hook,'  if (StxLeaves) addPass(new StxLeafPass());\n'+hook)
+    recorder=(HERE/'RegionFacts.inc').read_text()
+    recorder=insert_once(recorder,'#include "Pressure.inc"',(HERE/'Pressure.inc').read_text())
+    text=insert_once(text,anchor,anchor+'\n'+body+option+recorder+'\n')
+    entry='void ScheduleDAGMILive::schedule() {'
+    point=text.index('  postProcessDAG();',text.index(entry))+len('  postProcessDAG();')
+    text=text[:point]+'''
+  if (stx_region::report || stx_region::apply_regions) {
+    stx_region::Observation Facts{};
+    if (stx_region::observe(MF, *BB, LIS, SUnits, RegionBegin, RegionEnd, Facts)) {
+      MachineBasicBlock::iterator Next = RegionBegin;
+      for (unsigned i = 0; i < Facts.size; ++i) {
+        MachineInstr *Chosen = Facts.code[Facts.sequence[i]];
+        if (&*Next == Chosen)
+          ++Next;
+        else
+          moveInstruction(Chosen, Next);
+      }
+      return;
+    }
+  }
+
+'''+text[point:]
+    start=text.index(hook)
+    pos=text.index('  LLVM_DEBUG(',start)
+    return text[:pos]+'''
+  if (StxLeaves && stxLowerLeaf(MF)) {
+    SlotIndexes &Positions = getAnalysis<SlotIndexesWrapperPass>().getSI();
+    LiveIntervals &Intervals = getAnalysis<LiveIntervalsWrapperPass>().getLIS();
+    Positions.reanalyze(MF);
+    Intervals.reanalyze(MF);
+    return true;
+  }
+
+'''+text[pos:]
 
 
 def constraints(text):
@@ -80,6 +120,8 @@ static llvm::cl::opt<bool> StxCountSlot("stx-count-constraint-slot", llvm::cl::H
     return text[:before]+'  const unsigned StxPreviousCount = SatisfactionCache.size();\n'+text[before:]
 
 
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('tree',type=Path)
@@ -96,11 +138,16 @@ def main():
         p.error('expected an unmodified LLVM 23.1.7 source file')
     replacement=leaves if args.experiment=='leaves' else constraints
     changed=replacement(data.decode())
+    changes=[(file,changed)]
+    for path,_ in changes:
+        if path.is_symlink() or not path.resolve().is_relative_to(root) or path.with_suffix('.stx-new').exists():
+            p.error('non-local source or existing scratch file')
     if args.apply:
-        temp=file.with_suffix('.stx-new')
-        with temp.open('x') as stream:
-            stream.write(changed)
-        temp.replace(file)
+        for path,text in changes:
+            with path.with_suffix('.stx-new').open('x') as stream:
+                stream.write(text)
+        for path,_ in changes:
+            path.with_suffix('.stx-new').replace(path)
     print('applied' if args.apply else 'checked',name)
 
 

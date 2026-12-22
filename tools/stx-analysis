@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Entry point for the installed or source-tree STX inspector."""
+from pathlib import Path
+import runpy
+import sys
+
+TOOLS={
+    'analyze':('analyze','inspect optimized basic blocks or a single recorded call'),
+    'view':('view','open a comparison by writing an offline report'),
+    'scan':('scan_build','replay a trusted CMake compilation database'),
+    'corpus':('corpus','rank windows across a complete scan'),
+    'geometry':('geometry','compose exact fixed-boundary delay maps'),
+    'context':('context','export macro evidence needed by a local machine region'),
+    'schedule':('schedule','inspect a cut under the Arm64 or x86-64 carried budget'),
+    'phases':('phases','account for nested Clang time traces'),
+    'retired':('retired','read compiler instruction counters from Darwin time reports'),
+    'headers':('headers','find repeated source costs within matching compile contexts'),
+    'repetition':('repetition','find repeated producers across loops and direct calls'),
+    'workflow':('workflow','inspect dependency and worker limits in Ninja')
+}
+
+
+def main():
+    if sys.version_info<(3,11):
+        raise SystemExit('stx-analysis requires Python 3.11 or newer')
+    root=Path(__file__).resolve().parent
+    if not (root/'stx/graph.py').is_file():
+        root=root.parent/'share/stx_analysis/tools'
+    command=sys.argv[1] if len(sys.argv)>1 else '--help'
+    if command in ('--help','-h'):
+        print('stx-analysis <command> [options]')
+        for key,(_,label) in TOOLS.items():
+            print(f'  {key:10} {label}')
+        return
+    if command not in TOOLS:
+        raise SystemExit('unknown command, see stx-analysis --help')
+    file=root/(TOOLS[command][0]+'.py')
+    sys.path.insert(0,str(root))
+    sys.dont_write_bytecode=True
+    sys.argv=sys.argv[1:]
+    runpy.run_path(str(file),run_name='__main__')
+
+
+if __name__=='__main__':
+    main()

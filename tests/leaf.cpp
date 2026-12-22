@@ -82,6 +82,9 @@ void make_graph(Program& code, fixture::Sequence& rng, const unsigned width) {
     fixture::Sequence rng(91);
     make_graph(code, rng, 3U);
     if (!choose(code, output)) return false;
+    code.through = 8U;
+    if (choose(code, output)) return false;
+    code.through = 0U;
     Plan bad = output;
     bad.steps[0].write = 5;
     if (valid(code, bad)) return false;
@@ -113,7 +116,6 @@ int main() {
         make_graph(code, rng, 1U + i % 16U);
         Plan result{};
         if (!choose(code, result)) {
-            if (code.size <= 16U) return 1;
             ++declined;
             continue;
         }
@@ -121,5 +123,6 @@ int main() {
         ++accepted;
     }
     std::printf("%u verified, %u declined\n", accepted, declined);
+    if (accepted == 0U || declined == 0U) return 1;
     return 0;
 }

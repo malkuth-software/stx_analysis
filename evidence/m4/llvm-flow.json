@@ -1,0 +1,13 @@
+{
+  "format": "stx.workflow.1",
+  "workers": 4,
+  "matched": 3622,
+  "unmapped_count": 555,
+  "inconsistent_starts": 0,
+  "measured_end_ms": 577433,
+  "work_ms": 2187295,
+  "dependency_ms": 39610,
+  "average_busy": 3.788,
+  "lower_bound_ms": 546824,
+  "modeled_critical_first_ms": 548537
+}

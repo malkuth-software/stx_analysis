@@ -1,0 +1,145 @@
+[
+  {
+    "groups": 1,
+    "rows_per_group": 4,
+    "nested": false,
+    "state": "expanded",
+    "items": 5,
+    "rounds": 12,
+    "indexed_ns": 13083.5,
+    "batch_ns": 8292.0,
+    "max_indexed_ns": 14291
+  },
+  {
+    "groups": 1,
+    "rows_per_group": 4,
+    "nested": false,
+    "state": "group-closed",
+    "items": 1,
+    "rounds": 12,
+    "indexed_ns": 1583.0,
+    "batch_ns": 1125.0,
+    "max_indexed_ns": 1584
+  },
+  {
+    "groups": 4,
+    "rows_per_group": 8,
+    "nested": true,
+    "state": "expanded",
+    "items": 36,
+    "rounds": 12,
+    "indexed_ns": 443958.5,
+    "batch_ns": 64375.0,
+    "max_indexed_ns": 463459
+  },
+  {
+    "groups": 4,
+    "rows_per_group": 8,
+    "nested": true,
+    "state": "row-closed",
+    "items": 33,
+    "rounds": 12,
+    "indexed_ns": 204958.5,
+    "batch_ns": 27958.0,
+    "max_indexed_ns": 206000
+  },
+  {
+    "groups": 4,
+    "rows_per_group": 8,
+    "nested": true,
+    "state": "group-closed",
+    "items": 28,
+    "rounds": 12,
+    "indexed_ns": 161437.0,
+    "batch_ns": 23437.5,
+    "max_indexed_ns": 162083
+  },
+  {
+    "groups": 8,
+    "rows_per_group": 16,
+    "nested": false,
+    "state": "expanded",
+    "items": 136,
+    "rounds": 12,
+    "indexed_ns": 620792.0,
+    "batch_ns": 107791.5,
+    "max_indexed_ns": 629000
+  },
+  {
+    "groups": 8,
+    "rows_per_group": 16,
+    "nested": false,
+    "state": "group-closed",
+    "items": 120,
+    "rounds": 12,
+    "indexed_ns": 491063.0,
+    "batch_ns": 94999.5,
+    "max_indexed_ns": 493667
+  },
+  {
+    "groups": 8,
+    "rows_per_group": 16,
+    "nested": true,
+    "state": "expanded",
+    "items": 136,
+    "rounds": 12,
+    "indexed_ns": 7780062.5,
+    "batch_ns": 130583.5,
+    "max_indexed_ns": 7868916
+  },
+  {
+    "groups": 8,
+    "rows_per_group": 16,
+    "nested": true,
+    "state": "row-closed",
+    "items": 133,
+    "rounds": 12,
+    "indexed_ns": 7493667.0,
+    "batch_ns": 127541.5,
+    "max_indexed_ns": 7548875
+  },
+  {
+    "groups": 8,
+    "rows_per_group": 16,
+    "nested": true,
+    "state": "group-closed",
+    "items": 120,
+    "rounds": 12,
+    "indexed_ns": 6599437.5,
+    "batch_ns": 116103.5,
+    "max_indexed_ns": 6605083
+  },
+  {
+    "groups": 16,
+    "rows_per_group": 16,
+    "nested": true,
+    "state": "expanded",
+    "items": 272,
+    "rounds": 12,
+    "indexed_ns": 46182521.0,
+    "batch_ns": 279125.0,
+    "max_indexed_ns": 57596791
+  },
+  {
+    "groups": 16,
+    "rows_per_group": 16,
+    "nested": true,
+    "state": "row-closed",
+    "items": 269,
+    "rounds": 12,
+    "indexed_ns": 56442729.0,
+    "batch_ns": 276666.5,
+    "max_indexed_ns": 61657875
+  },
+  {
+    "groups": 16,
+    "rows_per_group": 16,
+    "nested": true,
+    "state": "group-closed",
+    "items": 256,
+    "rounds": 12,
+    "indexed_ns": 53647000.0,
+    "batch_ns": 266416.5,
+    "max_indexed_ns": 56313167
+  }
+]

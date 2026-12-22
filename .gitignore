@@ -11,3 +11,14 @@
 *.profraw
 __pycache__/
 .DS_Store
+*.events
+*.trace
+*.mir
+*.time.json
+*.ninja_log
+/scan/
+/corpus/
+/demo/
+/walk-results/
+/cases/
+/tmp/

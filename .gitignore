@@ -1,0 +1,13 @@
+/build*/
+/out/
+/.cache/
+/private/
+/results/local/
+*.dSYM/
+*.o
+*.so
+*.dylib
+*.bc
+*.profraw
+__pycache__/
+.DS_Store

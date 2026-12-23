@@ -1,0 +1,421 @@
+{
+  "architecture": "arm64",
+  "units": 13,
+  "changed_objects": 12,
+  "paired_rounds": 6,
+  "warmup_pairs": 1,
+  "diagnostics_equal": true,
+  "artifacts_equal": true,
+  "artifact_bytes": {
+    "syntax": null,
+    "header": 43194560,
+    "bitcode": 369648,
+    "object": 40176
+  },
+  "inputs": {
+    "syntax": "Sema/SemaExpr.cpp",
+    "header": "clang/AST/ASTContext.h",
+    "bitcode": "Parse/ParseExpr.cpp",
+    "object": "Lex/PPExpressions.cpp"
+  },
+  "summary": {
+    "syntax": {
+      "retired": {
+        "median_pct": 0.00264,
+        "min_pct": -0.1163,
+        "max_pct": 0.32276,
+        "lower": 3
+      },
+      "cycles": {
+        "median_pct": -0.16956,
+        "min_pct": -0.85181,
+        "max_pct": 1.14972,
+        "lower": 4
+      },
+      "elapsed_ns": {
+        "median_pct": -0.1592,
+        "min_pct": -0.88774,
+        "max_pct": 1.15589,
+        "lower": 4
+      }
+    },
+    "header": {
+      "retired": {
+        "median_pct": -0.01322,
+        "min_pct": -0.10525,
+        "max_pct": 0.08667,
+        "lower": 3
+      },
+      "cycles": {
+        "median_pct": -0.10164,
+        "min_pct": -1.78541,
+        "max_pct": 0.60874,
+        "lower": 3
+      },
+      "elapsed_ns": {
+        "median_pct": 1.3608,
+        "min_pct": -51.63615,
+        "max_pct": 161.02717,
+        "lower": 3
+      }
+    },
+    "bitcode": {
+      "retired": {
+        "median_pct": -0.04963,
+        "min_pct": -0.26425,
+        "max_pct": 0.04354,
+        "lower": 5
+      },
+      "cycles": {
+        "median_pct": 0.06068,
+        "min_pct": -1.40277,
+        "max_pct": 0.57259,
+        "lower": 3
+      },
+      "elapsed_ns": {
+        "median_pct": 0.08972,
+        "min_pct": -1.41268,
+        "max_pct": 0.58749,
+        "lower": 3
+      }
+    },
+    "object": {
+      "retired": {
+        "median_pct": -0.14068,
+        "min_pct": -0.42292,
+        "max_pct": 0.53935,
+        "lower": 4
+      },
+      "cycles": {
+        "median_pct": 0.05626,
+        "min_pct": -0.65509,
+        "max_pct": 0.35361,
+        "lower": 2
+      },
+      "elapsed_ns": {
+        "median_pct": 0.00526,
+        "min_pct": -0.62753,
+        "max_pct": 0.34391,
+        "lower": 3
+      }
+    }
+  },
+  "combined": {
+    "retired": {
+      "median_pct": 0.00166,
+      "min_pct": -0.19087,
+      "max_pct": 0.09819,
+      "lower": 3
+    },
+    "cycles": {
+      "median_pct": -0.10155,
+      "min_pct": -0.56685,
+      "max_pct": 0.7869,
+      "lower": 5
+    },
+    "elapsed_ns": {
+      "median_pct": 0.32998,
+      "min_pct": -12.63676,
+      "max_pct": 41.64814,
+      "lower": 3
+    }
+  },
+  "observations": {
+    "syntax": [
+      {
+        "stock": {
+          "elapsed_ns": 3237845000,
+          "retired": 37771418705,
+          "cycles": 12840733737
+        },
+        "live": {
+          "elapsed_ns": 3232034916,
+          "retired": 37784777824,
+          "cycles": 12814815627
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 3256818500,
+          "retired": 37852189785,
+          "cycles": 12914845393
+        },
+        "stock": {
+          "elapsed_ns": 3219603458,
+          "retired": 37730409784,
+          "cycles": 12768048861
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 3183856917,
+          "retired": 37736454737,
+          "cycles": 12626418472
+        },
+        "live": {
+          "elapsed_ns": 3192396750,
+          "retired": 37834865943,
+          "cycles": 12659688647
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 3233114833,
+          "retired": 37782003647,
+          "cycles": 12821347668
+        },
+        "stock": {
+          "elapsed_ns": 3237613500,
+          "retired": 37793378155,
+          "cycles": 12838973633
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 3228205833,
+          "retired": 37815518315,
+          "cycles": 12798393227
+        },
+        "live": {
+          "elapsed_ns": 3221028375,
+          "retired": 37771537989,
+          "cycles": 12772492689
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 3236521792,
+          "retired": 37801382122,
+          "cycles": 12834844397
+        },
+        "stock": {
+          "elapsed_ns": 3265510959,
+          "retired": 37835976840,
+          "cycles": 12945112033
+        }
+      }
+    ],
+    "header": [
+      {
+        "live": {
+          "elapsed_ns": 1067581416,
+          "retired": 11387716575,
+          "cycles": 3821345714
+        },
+        "stock": {
+          "elapsed_ns": 2207395458,
+          "retired": 11383731631,
+          "cycles": 3847235095
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 2451344917,
+          "retired": 11364581878,
+          "cycles": 3832977264
+        },
+        "live": {
+          "elapsed_ns": 2225795958,
+          "retired": 11374431155,
+          "cycles": 3856058995
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 2470483583,
+          "retired": 11383524977,
+          "cycles": 3818886806
+        },
+        "stock": {
+          "elapsed_ns": 2294679959,
+          "retired": 11391750980,
+          "cycles": 3888309185
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 2361568458,
+          "retired": 11387683369,
+          "cycles": 3860043074
+        },
+        "live": {
+          "elapsed_ns": 6164335417,
+          "retired": 11381715876,
+          "cycles": 3827967386
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 6377700083,
+          "retired": 11396469221,
+          "cycles": 3913275819
+        },
+        "stock": {
+          "elapsed_ns": 6434811333,
+          "retired": 11393511991,
+          "cycles": 3894982672
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 6172888209,
+          "retired": 11387446898,
+          "cycles": 3871853760
+        },
+        "live": {
+          "elapsed_ns": 6395676417,
+          "retired": 11375462135,
+          "cycles": 3895423380
+        }
+      }
+    ],
+    "bitcode": [
+      {
+        "stock": {
+          "elapsed_ns": 2475213583,
+          "retired": 27464579496,
+          "cycles": 9801697931
+        },
+        "live": {
+          "elapsed_ns": 2485575708,
+          "retired": 27396117356,
+          "cycles": 9841435536
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 2490429334,
+          "retired": 27409953799,
+          "cycles": 9873877715
+        },
+        "stock": {
+          "elapsed_ns": 2475883750,
+          "retired": 27418716627,
+          "cycles": 9817662861
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 2502753542,
+          "retired": 27438432820,
+          "cycles": 9865031630
+        },
+        "live": {
+          "elapsed_ns": 2483602708,
+          "retired": 27427075455,
+          "cycles": 9848504354
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 2484977583,
+          "retired": 27440496026,
+          "cycles": 9853625269
+        },
+        "stock": {
+          "elapsed_ns": 2478935500,
+          "retired": 27428553932,
+          "cycles": 9830639374
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 2512707250,
+          "retired": 27445364470,
+          "cycles": 9963216349
+        },
+        "live": {
+          "elapsed_ns": 2477210667,
+          "retired": 27429480857,
+          "cycles": 9823455530
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 2478775833,
+          "retired": 27386377139,
+          "cycles": 9825151645
+        },
+        "stock": {
+          "elapsed_ns": 2480370458,
+          "retired": 27458938046,
+          "cycles": 9836213450
+        }
+      }
+    ],
+    "object": [
+      {
+        "live": {
+          "elapsed_ns": 1067215666,
+          "retired": 11683111178,
+          "cycles": 4221830014
+        },
+        "stock": {
+          "elapsed_ns": 1067774625,
+          "retired": 11687436542,
+          "cycles": 4219350045
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 1053535292,
+          "retired": 11721745482,
+          "cycles": 4167372923
+        },
+        "live": {
+          "elapsed_ns": 1057028125,
+          "retired": 11685513033,
+          "cycles": 4181961504
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 1070066500,
+          "retired": 11687480073,
+          "cycles": 4233020757
+        },
+        "stock": {
+          "elapsed_ns": 1069394208,
+          "retired": 11716109694,
+          "cycles": 4230747334
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 1065082792,
+          "retired": 11688059113,
+          "cycles": 4213282296
+        },
+        "live": {
+          "elapsed_ns": 1068745666,
+          "retired": 11751098704,
+          "cycles": 4228181029
+        }
+      },
+      {
+        "live": {
+          "elapsed_ns": 1062727209,
+          "retired": 11705097274,
+          "cycles": 4203281390
+        },
+        "stock": {
+          "elapsed_ns": 1069438250,
+          "retired": 11695491849,
+          "cycles": 4230998422
+        }
+      },
+      {
+        "stock": {
+          "elapsed_ns": 1070511792,
+          "retired": 11730688035,
+          "cycles": 4234344704
+        },
+        "live": {
+          "elapsed_ns": 1068469334,
+          "retired": 11681076110,
+          "cycles": 4226785136
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "arm64": {
+      "stock": {
+        "schedule_instructions": 4103575440,
+        "schedule_us": 243800,
+        "allocate_instructions": 3334011674,
+        "allocate_us": 245600,
+        "compiler_instructions": 79381569241,
+        "elapsed_ns": 5921891125
+      },
+      "live": {
+        "schedule_instructions": 3702851208,
+        "schedule_us": 223800,
+        "allocate_instructions": 3358131568,
+        "allocate_us": 250200,
+        "compiler_instructions": 79148824451,
+        "elapsed_ns": 5876475082
+      }
+    },
+    "x86_64": {
+      "stock": {
+        "schedule_instructions": 1861912686,
+        "schedule_us": 136500,
+        "allocate_instructions": 82967374,
+        "allocate_us": 3800,
+        "compiler_instructions": 74148554572,
+        "elapsed_ns": 5626373667
+      },
+      "live": {
+        "schedule_instructions": 2126244096,
+        "schedule_us": 155100,
+        "allocate_instructions": 82952126,
+        "allocate_us": 3700,
+        "compiler_instructions": 74533851475,
+        "elapsed_ns": 5653881333
+      }
+    }
+  },
+  {
+    "arm64": {
+      "stock": {
+        "schedule_instructions": 4103610650,
+        "schedule_us": 243500,
+        "allocate_instructions": 3334222679,
+        "allocate_us": 245200,
+        "compiler_instructions": 79375594821,
+        "elapsed_ns": 5919696709
+      },
+      "live": {
+        "schedule_instructions": 3701973363,
+        "schedule_us": 222100,
+        "allocate_instructions": 3359640941,
+        "allocate_us": 249600,
+        "compiler_instructions": 79138197449,
+        "elapsed_ns": 5882694999
+      }
+    },
+    "x86_64": {
+      "stock": {
+        "schedule_instructions": 1861195952,
+        "schedule_us": 136600,
+        "allocate_instructions": 82945592,
+        "allocate_us": 4000,
+        "compiler_instructions": 74125978939,
+        "elapsed_ns": 5638994999
+      },
+      "live": {
+        "schedule_instructions": 2127327913,
+        "schedule_us": 153000,
+        "allocate_instructions": 82958121,
+        "allocate_us": 3900,
+        "compiler_instructions": 74568895649,
+        "elapsed_ns": 5653349876
+      }
+    }
+  }
+]

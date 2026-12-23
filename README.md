@@ -1,5 +1,7 @@
 # stx_analysis
 
+The [complete Clang self-build](bootstrap/README.md) compares stock Clang with a compiler built using all three scheduling levels. The fresh pair produced identical Ninja outputs. The reshaped compiler took 1.53% longer in that single comparison.
+
 The [live scheduler experiment](scheduler/README.md) puts Priroda in charge of the next instruction in LLVM's ready queue. It covers Arm64 and x86-64, with separate measurements for the cost of the compiler pass and performance of the program it generates.
 
 Find where a C++ program waits and check which source changes might help. Inspect optimized LLVM IR, reconstruct one recorded invocation, compare alternative costs at the same call boundary and see which delays reach the caller. Use the tool on demand in an isolated build.

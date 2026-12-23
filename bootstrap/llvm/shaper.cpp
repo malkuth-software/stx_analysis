@@ -1,0 +1,435 @@
+#include "shaper.hpp"
+#include "index.hpp"
+#include "windows.hpp"
+#include <llvm/CodeGen/MachineBasicBlock.h>
+#include <llvm/IR/CFG.h>
+#include <llvm/IR/IRBuilder.h>
+#include <llvm/IR/Module.h>
+#include <llvm/IR/Verifier.h>
+#include <llvm/Support/ErrorHandling.h>
+#include <llvm/Support/FileSystem.h>
+#include <llvm/Support/MemoryBuffer.h>
+#include <llvm/Support/raw_ostream.h>
+#include <algorithm>
+#include <array>
+#include <cstdlib>
+#include <memory>
+#include <utility>
+
+namespace stx_boot {
+namespace {
+using llvm::BasicBlock;
+using llvm::Function;
+using llvm::Instruction;
+
+struct Report {
+    Cost modules{};
+    Cost functions{};
+    Cost ir{};
+    Cost blocks{};
+    Cost conditional_inputs{};
+    Cost external_calls{};
+    Cost global_bodies{};
+    Cost unknown_calls{};
+    Cost nested_calls{};
+    Cost shaped_children{};
+    Cost anchors{};
+    Cost cyclic{};
+    Cost exhausted{};
+    Cost cfg_cycles{};
+    Cost cfg_depth{};
+    Cost local_depth{};
+    Cost global_depth{};
+    Cost reverse_context{};
+    Cost scheduled{};
+    Cost machine_regions{};
+    Cost machine_nodes{};
+    Cost issued{};
+    Cost decisions{};
+    Cost departures{};
+    Cost guided{};
+    Cost guided_regions{};
+    Cost guided_decisions{};
+    Cost stable{};
+    Metrics macro{};
+    Metrics stall{};
+    Sinking branches{};
+};
+
+void print(llvm::raw_ostream& out,const Metrics& data) {
+    out<<"{\"regions\":"<<data.regions<<",\"sites\":"<<data.sites<<",\"groups\":"<<data.groups
+       <<",\"changed\":"<<data.changed<<",\"displaced\":"<<data.displaced
+       <<",\"across_calls\":"<<data.across_calls<<",\"moved_calls\":"<<data.moved_calls
+       <<",\"choices\":"<<data.choices<<",\"fast\":"<<data.fast<<",\"padded\":"<<data.padded
+       <<",\"constrained\":"<<data.constrained<<",\"capped\":"<<data.capped<<"}";
+}
+
+void deliver(const Report& report) {
+    const char* directory=std::getenv("STX_SHAPE_STATS");
+    if (!directory) llvm::report_fatal_error("missing bootstrap measurement directory");
+    const std::string pattern=std::string(directory)+"/unit-%%%%%%%%%%%%%%%%.json";
+    llvm::SmallString<256> target{};
+    int fd=-1;
+    const std::error_code created=llvm::sys::fs::createUniqueFile(pattern,fd,target);
+    if (created) llvm::report_fatal_error("cannot create bootstrap counters");
+    llvm::raw_fd_ostream out(fd,true);
+    out<<"{\"modules\":"<<report.modules<<",\"functions\":"<<report.functions
+       <<",\"ir\":"<<report.ir<<",\"blocks\":"<<report.blocks
+       <<",\"conditional_inputs\":"<<report.conditional_inputs
+       <<",\"external_calls\":"<<report.external_calls<<",\"global_bodies\":"<<report.global_bodies
+       <<",\"unknown_calls\":"<<report.unknown_calls<<",\"nested_calls\":"<<report.nested_calls
+       <<",\"shaped_children\":"<<report.shaped_children<<",\"anchors\":"<<report.anchors
+       <<",\"cyclic\":"<<report.cyclic<<",\"exhausted\":"<<report.exhausted
+       <<",\"cfg_cycles\":"<<report.cfg_cycles<<",\"cfg_depth\":"<<report.cfg_depth
+       <<",\"local_depth\":"<<report.local_depth<<",\"global_depth\":"<<report.global_depth
+       <<",\"reverse_context\":"<<report.reverse_context<<",\"scheduled\":"<<report.scheduled
+       <<",\"machine_regions\":"<<report.machine_regions<<",\"machine_nodes\":"<<report.machine_nodes
+       <<",\"issued\":"<<report.issued<<",\"decisions\":"<<report.decisions
+       <<",\"departures\":"<<report.departures<<",\"guided\":"<<report.guided
+       <<",\"guided_regions\":"<<report.guided_regions<<",\"guided_decisions\":"<<report.guided_decisions
+       <<",\"stable\":"<<report.stable<<",\"conditions\":"<<report.branches.branches
+       <<",\"sunk\":"<<report.branches.delayed<<",\"sunk_blocks\":"<<report.branches.blocks
+       <<",\"macro\":";
+    print(out,report.macro);
+    out<<",\"stall\":";
+    print(out,report.stall);
+    out<<"}\n";
+    out.close();
+    if (out.has_error()) llvm::report_fatal_error("cannot finish bootstrap counters");
+}
+
+// A compiled function is never recursively expanded. After processing
+// its body, retain the observed price for substitution into its callers.
+struct Definition {
+    Function* body{};
+    Weight boundary{};
+    Weight revised{};
+    bool changed{};
+};
+struct Result {
+    Weight local{};
+    Cost child_chain{};
+    Cost local_time{};
+    bool changed{};
+};
+
+[[nodiscard]] Index compressed(const Cost cost) noexcept {
+    const Index steps=static_cast<Index>(std::bit_width(cost));
+    return steps;
+}
+
+struct Engine {
+    Report report{};
+    std::unique_ptr<llvm::MemoryBuffer> image{};
+    std::optional<View> index{};
+    unsigned metadata{};
+    std::array<llvm::MDNode*,16> marks{};
+    llvm::DenseMap<const Function*,Unit> identifiers{};
+    llvm::DenseMap<const Function*,Weight> imports{};
+    std::vector<Definition> functions{};
+    std::vector<Weight> initial{};
+    std::vector<Link> edges{};
+    Network network{};
+    Network cfg{};
+    std::vector<Weight> paths{};
+    llvm::DenseMap<const BasicBlock*,Unit> labels{};
+    std::vector<Link> arcs{};
+    std::vector<Op> ops{};
+    Windows windows{};
+
+    void load() {
+        const char* path=std::getenv("STX_NESTED");
+        if (!path) llvm::report_fatal_error("missing nested-cost table");
+        llvm::ErrorOr<std::unique_ptr<llvm::MemoryBuffer>> file=llvm::MemoryBuffer::getFile(
+            path,false,false);
+        if (!file) llvm::report_fatal_error("cannot read nested-cost table");
+        image=std::move(*file);
+        index.emplace((*image).getBuffer());
+    }
+
+    [[nodiscard]] const Weight* external(const Function& function) {
+        const llvm::DenseMap<const Function*,Weight>::iterator cached=imports.find(&function);
+        if (cached!=imports.end()) return (*cached).second.depth?&(*cached).second:nullptr;
+        const std::optional<Weight> found=(*index).lookup(function.getName());
+        const Weight price=found.value_or(Weight{0U,0U,0U,0U,opaque});
+        imports.try_emplace(&function,price);
+        if (!found) return nullptr;
+        report.global_depth=std::max<Cost>(report.global_depth,price.depth);
+        const Weight& answer=(*imports.find(&function)).second;
+        return &answer;
+    }
+    const Weight* external(Function&&)=delete;
+
+    void call_graph(llvm::Module& module) {
+        for (Function& function : module) {
+            if (function.isDeclaration()) continue;
+            if (functions.size()>=vertex_limit) llvm::report_fatal_error("module too large");
+            const Unit id{static_cast<Index>(functions.size())};
+            identifiers.try_emplace(&function,id);
+            Definition def{&function};
+            if (!function.hasLocalLinkage()) {
+                if (const Weight* seed=external(function)) {
+                    def.boundary=*seed;
+                    ++report.global_bodies;
+                }
+            }
+            functions.push_back(def);
+        }
+        initial.resize(functions.size());
+        for (Index i=0;i<functions.size();++i) {
+            Function& body=*functions[i].body;
+            Weight& price=initial[i];
+            price.incoming=functions[i].boundary.incoming;
+            for (BasicBlock& block : body) {
+                ++report.blocks;
+                for (Instruction& op : block) {
+                    ++report.ir;
+                    ++price.work;
+                    const llvm::CallBase* call=llvm::dyn_cast<llvm::CallBase>(&op);
+                    if (!call) continue;
+                    const Function* target=(*call).getCalledFunction();
+                    if (!target || (*target).isIntrinsic()) continue;
+                    const llvm::DenseMap<const Function*,Unit>::iterator found=identifiers.find(target);
+                    if (found==identifiers.end()) continue;
+                    if (edges.size()>=edge_limit) llvm::report_fatal_error("module edges");
+                    edges.push_back(Link{Unit{i},(*found).second});
+                }
+            }
+            price.chain=price.work;
+        }
+        report.functions+=functions.size();
+        network.build(static_cast<Index>(functions.size()),edges);
+        const Summary data=network.propagate(initial);
+        report.local_depth=data.depth;
+        report.cyclic=data.cycles;
+    }
+
+    // External summaries come from the previous full object graph.
+    // Recursive internal calls are open terms. They keep their position.
+    [[nodiscard]] const Weight* lookup(const Function& callee,const Index parent) {
+        const llvm::DenseMap<const Function*,Unit>::iterator found=identifiers.find(&callee);
+        if (found==identifiers.end()) {
+            const Weight* child=external(callee);
+            report.external_calls+=static_cast<Cost>(child!=nullptr);
+            return child;
+        }
+        const Unit id=(*found).second;
+        if (network.component(id)==parent) return nullptr;
+        if (network.component(id)<parent) llvm::report_fatal_error("caller before child");
+        const Definition& child=functions[id.id];
+        ++report.nested_calls;
+        report.shaped_children+=static_cast<Cost>(child.changed);
+        return &child.revised;
+    }
+    const Weight* lookup(Function&&,Index)=delete;
+
+    void paths_in(Function& body) {
+        labels.clear();
+        arcs.clear();
+        paths.clear();
+        Index number=0U;
+        for (BasicBlock& block : body) {
+            if (number>=vertex_limit) llvm::report_fatal_error("too many blocks");
+            labels.try_emplace(&block,Unit{number});
+            ++number;
+            const Cost local=block.size();
+            paths.push_back(Weight{local,local,1U,0U,0U});
+        }
+        if (number<2U) return;
+        for (BasicBlock& block : body) {
+            const Unit from=labels.lookup(&block);
+            for (const BasicBlock* child : llvm::successors(&block)) {
+                if (arcs.size()>=edge_limit) llvm::report_fatal_error("too many CFG links");
+                const Unit to=labels.lookup(child);
+                arcs.push_back(Link{from,to});
+            }
+        }
+        cfg.build(number,arcs);
+        const Summary data=cfg.propagate(paths);
+        report.cfg_cycles+=data.cycles;
+        report.cfg_depth=std::max<Cost>(report.cfg_depth,data.depth);
+    }
+
+    void mark(BasicBlock& block,const Hints hints) {
+        const Index key=hints.delay+4U*hints.output;
+        if (!key) return;
+        if (key>=marks.size()) llvm::report_fatal_error("bad downstream hint");
+        if (!marks[key]) {
+            llvm::LLVMContext& context=block.getContext();
+            llvm::IntegerType* type=llvm::Type::getInt32Ty(context);
+            llvm::Constant* literal=llvm::ConstantInt::get(type,key);
+            marks[key]=llvm::MDNode::get(context,llvm::ConstantAsMetadata::get(literal));
+        }
+        (*block.getTerminator()).setMetadata(metadata,marks[key]);
+    }
+
+    void attach(Instruction& op,Op& item,Result& result,const Index parent) {
+        const llvm::CallBase* call=llvm::dyn_cast<llvm::CallBase>(&op);
+        if (!call) return;
+        const Function* target=(*call).getCalledFunction();
+        if (target && (*target).isIntrinsic()) return;
+        const Weight* child=target?lookup(*target,parent):nullptr;
+        if (!child) {
+            ++report.unknown_calls;
+            item.kind=Kind::fixed;
+            result.local.flags|=opaque;
+            return;
+        }
+        // Use the full nested price in the enclosing summary. Only the
+        // priority receives a compressed delay, never a movement license.
+        inherit(result.local,*child);
+        result.child_chain=std::max(result.child_chain,(*child).chain);
+        if (item.kind!=Kind::call) return;
+        ++report.anchors;
+        const Index service=std::max(1U,compressed((*child).chain));
+        const Index demand=compressed((*child).work);
+        item.service=Service{Lane::ordinary,service,static_cast<Index>((*child).flags!=0U),demand};
+        item.hint=std::min(3U,1U+demand/8U);
+    }
+
+    [[nodiscard]] Result process(const Unit node,const Index component,const llvm::DataLayout& layout) {
+        Definition& def=functions[node.id];
+        Function& body=*def.body;
+        Result result{};
+        const Cost moves=report.macro.changed+report.stall.changed+report.branches.delayed;
+        const bool skip=body.hasFnAttribute(llvm::Attribute::OptimizeNone) ||
+                        body.hasFnAttribute(llvm::Attribute::Naked);
+        if (!skip) sink(body,report.branches);
+        paths_in(body);
+        const Index incoming=initial[node.id].incoming;
+        report.reverse_context+=static_cast<Cost>(incoming!=0U);
+        Index number=0U;
+        for (BasicBlock& block : body) {
+            const Weight& path=paths[number++];
+            if (block.size()>stx_priroda::maximum_sites) llvm::report_fatal_error("IR block capacity");
+            ops.clear();
+            Index boundary=0U;
+            Cost fixed=0U;
+            Instruction* terminator=block.getTerminator();
+            const bool local=!(skip || block.isEHPad());
+            for (Instruction& op : block) {
+                Op item=local?describe(op,layout):Op{&op};
+                attach(op,item,result,component);
+                boundary=std::max(boundary,item.hint);
+                if (item.kind==Kind::fixed || item.kind==Kind::call) ++fixed;
+                if (item.kind!=Kind::fixed) {
+                    // The actual terminal use and successors' nested
+                    // geometry supply live-out demand, without guessing a path.
+                    for (const llvm::User* user : op.users()) {
+                        const Instruction* use=llvm::dyn_cast<Instruction>(user);
+                        if (!use) continue;
+                        if (use==terminator || (*use).getParent()!=&block) {
+                            const Index tail=1U+static_cast<Index>(path.depth>1U)+
+                                             static_cast<Index>(incoming!=0U);
+                            item.service.demand=std::max(item.service.demand,tail);
+                            ++report.conditional_inputs;
+                            break;
+                        }
+                    }
+                }
+                ops.push_back(item);
+            }
+            const Exposure outer=windows.run(ops,Phase::anchors,report.macro);
+            const Exposure inner=windows.run(ops,Phase::stalls,report.stall);
+            const Cost elapsed=inner.fast+fixed;
+            add(result.local.work,elapsed,result.local.flags);
+            add(result.local_time,elapsed,result.local.flags);
+            const bool delay=inner.padded>inner.fast || outer.padded>outer.fast;
+            const Index tail=std::max(boundary,std::min(3U,inner.downstream));
+            if (local) mark(block,Hints{static_cast<Index>(delay),tail});
+        }
+        const Cost after=report.macro.changed+report.stall.changed+report.branches.delayed;
+        result.changed=after!=moves;
+        report.scheduled+=static_cast<Cost>(result.changed);
+        return result;
+    }
+
+    void solve(llvm::Module& module) {
+        ++report.modules;
+        metadata=module.getContext().getMDKindID("stx.ready");
+        call_graph(module);
+        const llvm::DataLayout& layout=module.getDataLayout();
+        for (Index k=network.size();k!=0U;--k) {
+            const Index id=k-1U;
+            Weight price{};
+            Cost local=0U;
+            Cost child=0U;
+            const std::span<const Unit> group=network.members(id);
+            for (const Unit node : group) {
+                const Result result=process(node,id,layout);
+                functions[node.id].changed=result.changed;
+                add(price.work,result.local.work,price.flags);
+                // Each block's own issue time contributes once, irrespective
+                // of the number of calls it contains.
+                add(local,result.local_time,price.flags);
+                child=std::max(child,result.child_chain);
+                price.flags|=result.local.flags;
+                price.depth=std::max(price.depth,result.local.depth);
+            }
+            if (group.size()>1U) price.flags|=recursive;
+            price.chain=local;
+            add(price.chain,child,price.flags);
+            for (const Unit node : group) {
+                price.incoming=initial[node.id].incoming;
+                functions[node.id].revised=price;
+            }
+        }
+        if (llvm::verifyModule(module,&llvm::errs())) llvm::report_fatal_error("invalid shaped IR");
+    }
+};
+
+thread_local std::unique_ptr<Engine> current{};
+} // namespace
+
+Scope::Scope() {
+    const char* setting=std::getenv("STX_SHAPING");
+    if (!setting || std::string_view(setting)!="on" || current) return;
+    current=std::make_unique<Engine>();
+    active_=true;
+}
+
+Scope::~Scope() {
+    if (!active_) return;
+    if ((*current).report.modules) deliver((*current).report);
+    current.reset();
+}
+
+void reshape(llvm::Module& module) {
+    if (!current) return;
+    try {
+        if (!module.getTargetTriple().isAArch64()) llvm::report_fatal_error("wrong bootstrap target");
+        (*current).load();
+        (*current).solve(module);
+    } catch (const std::exception& error) {
+        llvm::errs()<<"STX bootstrap: "<<error.what()<<'\n';
+        llvm::report_fatal_error("IR shaping refused");
+    }
+}
+
+Hints machine(const Function& function,const llvm::MachineBasicBlock* block) noexcept {
+    if (!current || !block || !(*current).metadata) return Hints{};
+    const BasicBlock* ir=(*block).getBasicBlock();
+    if (!ir || (*ir).getParent()!=&function || !(*ir).getTerminator()) return Hints{};
+    const llvm::MDNode* data=(*(*ir).getTerminator()).getMetadata((*current).metadata);
+    if (!data || (*data).getNumOperands()!=1U) return Hints{};
+    const llvm::ConstantInt* value=llvm::mdconst::dyn_extract<llvm::ConstantInt>((*data).getOperand(0U));
+    if (!value) return Hints{};
+    const Index mask=static_cast<Index>((*value).getLimitedValue(15U));
+    return Hints{mask%4U,mask/4U};
+}
+
+void observed(const unsigned nodes,const unsigned issued,const unsigned choices,
+              const unsigned departures,const unsigned signals,const bool priced) noexcept {
+    if (!current) return;
+    Report& report=(*current).report;
+    ++report.machine_regions;
+    report.machine_nodes+=nodes;
+    report.issued+=issued;
+    report.decisions+=choices;
+    report.departures+=departures;
+    report.guided+=signals;
+    report.guided_regions+=static_cast<Cost>(signals!=0U);
+    report.guided_decisions+=choices*static_cast<Cost>(signals!=0U);
+    report.stable+=static_cast<Cost>(!priced);
+}
+} // namespace stx_boot

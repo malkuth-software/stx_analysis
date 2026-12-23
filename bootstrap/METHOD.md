@@ -1,0 +1,41 @@
+# Three clean compiler builds
+
+This experiment asks how long Clang takes to build Clang, and whether changing the instruction order **inside the compiler doing that build** changes the resulting product. It also measures the cost of generating the reshaped compiler.
+
+| Round | Program doing the compiling | Work done | Product |
+|---|---|---|---|
+| 1 | Unmodified release Clang | Ordinary code generation | A |
+| 2 | A private build driver with the three scheduling levels active | Reshape the original compiler sources during compilation | B |
+| 3 | The exact B executable, with its ordinary LLVM backend | Ordinary code generation | C |
+
+A and C are the primary comparison. B is intentionally allowed to differ from A. Neither the Clang diagnostic lookup edits nor the file-location table edits from the earlier frontend study appear in these sources. The private driver is prepared separately. The compiler it emits contains the original Clang and LLVM implementations.
+
+## Order of the measured runs
+
+Another build overlapped the original stock and optimizing runs. The first attempt at round three was stopped during that overlap. Those observations are retained separately. The owner requested only two fresh builds, **round three followed by a repeat of round one**. The round numbers describe compiler roles. The comparison between C and A uses the fresh pair. The original stock build supplied the cross-file input to B. Only that original timing is used for the historical secondary comparison with B.
+
+The repeat driver samples process names and ancestry on the worker every ten seconds. It saves only timestamps, process counts and load. A zero count outside the active tree means no other tracked build process was observed at that instant. It cannot exclude shorter jobs, other applications, thermal effects, shared storage contention or cache effects. Both builds start with empty build directories. Operating system caches are left alone. One observation in a fixed order cannot establish a general speedup or regression.
+
+## Fixed conditions
+
+One M4, native Arm64, release Clang 23.1.7, CMake and Ninja. The configured LLVM targets are AArch64 and X86. The build targets are `clang llc lld clang-resource-headers` at four jobs with one parallel link job. This includes their LLVM and Clang library dependencies, table generators and CMake's normal per-build PCHs. It does not build every unrelated LLVM project or run the whole upstream LLVM test suite.
+
+[The driver](tools/rounds.py) uses a single compiler pathname and a single build pathname. Between rounds it archives the entire completed build tree, replaces the executable at the driver path and configures an empty build directory. It checks the digest of the compiler copy against the intended input. It verifies identical compilation databases, uses a fixed source-date epoch, disables ccache and keeps compiler resources and the environment fixed. It rejects an unexpected source overlay in the generated build commands. The virtual overlays in [the tool builder](tools/compiler.py) are private to constructing the second driver.
+
+The primary time is measured with a monotonic clock around Ninja, from process launch through successful exit. It includes compilation, LLVM optimization, table generation, linking, subprocess startup and any I/O and contention. The middle round also pays to construct the cross-object index from A. CMake time and sums of parallel object-job durations are recorded separately. The sum of object-job durations is not wall time or a count of processor instructions. The one-time costs of developing, building and qualifying the research tools are outside the timed experiment, as is the preparation of the stock seed. The two fresh timing observations are used in their entirety. The excluded interrupted attempt never produced a compiler.
+
+## What each level does
+
+1. **Macro placement and nested cost.** [The collector](llvm/collect.cpp) reads the first round's native objects. It associates Arm64 branch relocations with enclosing symbols, resolves local targets and then cross-object names, and records missing and ambiguous references. Its approximate local weights use fixed-width instruction counts and load classes. Direct branches include possible tail calls. Weak, coalescible definitions can share an advisory summary. Indirect calls, unmatched names and hidden local jumps cannot be assigned a known runtime cost. This is a static structural model. It does not infer executed call counts.
+
+   [The graph engine](llvm/network.cpp) uses two iterative traversals to group mutually recursive functions. Bottom-up composition counts each represented call site, tracks the heaviest chain and passes contextual depth back toward the leaves. A cyclic component receives an open repetition marker. Its members are represented once. If accumulating structural work exceeds 64 bits, that quantity saturates and is flagged. Chain and context propagation continue. No fixed number of parent levels is imposed.
+
+   In each optimized module [the IR stage](llvm/shaper.cpp) binds available bodies and cross-object summaries, follows the local call graph from children to parents, and also condenses the control-flow graph of each function. Each finished child's modeled issue costs are substituted in the enclosing summary. Known calls receive compressed delay hints. Unknown calls remain fixed. The anchor scheduler groups private arithmetic chains and can relocate independent calculations around calls while holding the order of effects. A pure calculation used only on one outgoing branch may be sunk to its unique-entry successor.
+2. **Stall shaping.** [The window engine](llvm/windows.cpp) dispatches the finer SSA instructions inside the resulting call boundaries. It preserves def-use order, serializes memory writes and prevents ordinary reads from passing a write. Only ordinary reads can pass one another. Unknown widths, unusual effects, exceptional boundaries, fences, volatile and atomic accesses remain fixed. It uses the two-clock dispatcher with last-reader accounting to use independent work while a consumer might be waiting. The LLVM verifier checks the transformed module.
+3. **Machine scheduling.** The existing [Priroda live queue](../scheduler/README.md) chooses from LLVM's hazard-checked available instructions. Block summaries carry delay and exit demand into that choice via transient IR metadata. The same Priroda dispatcher supplies prices to the IR levels. The higher levels in turn pass their hints down to the machine queue. A hint can affect priority, never legality. Exact ties retain incoming order. There are no stored winner lists, decisions imported from a previous schedule, or per-CPU scheduling algorithms.
+
+The report counts work examined, changed IR orders, actual crossings of a call boundary, machine choices with alternatives and the receipt of hints. A guided choice is an opportunity to use a hint. It does not imply the hint alone changed that choice. A changed pre-allocation order does not establish any particular timing on silicon.
+
+## What equivalence means here
+
+[The comparison](tools/products.py) reads all Ninja output records and folds only duplicate absolute and relative names for the same path. It compares SHA-256 digests, complete file contents in chunks and the text of symbolic links. It separately checks every entry under the two bin directories. It includes libraries, objects, tools, PCHs and generated files. Differences stay visible by category. The tools, objects and libraries can be distinguished from generated build inputs. Configuration caches and timing logs are outside the Ninja product set. Byte equality establishes reproducibility of the matched outputs under these conditions. It cannot establish equivalence on arbitrary programs.

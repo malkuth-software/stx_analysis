@@ -1,0 +1,222 @@
+{
+  "change": {
+    "last_cpu_pct": 0.195467,
+    "last_minus_first_ns": 8592458792,
+    "last_object_work_pct": 1.293492,
+    "last_time_pct": 1.527947,
+    "last_time_with_configuration_pct": 1.794175,
+    "ninja_children_cpu_seconds": [
+      2208.7869870000004,
+      2348.645053,
+      2213.104445
+    ],
+    "optimizing_cpu_pct": 5.912694,
+    "optimizing_ninja_pct": -8.108657,
+    "optimizing_reference_ninja_ns": 681903668333,
+    "optimizing_time_with_configuration_pct": -8.145407,
+    "optimizing_with_feedback_ns": 627408889833,
+    "optimizing_with_feedback_pct": -7.991566,
+    "with_configuration_and_index_ns": [
+      576828574791,
+      641350646208,
+      587177886416
+    ]
+  },
+  "rounds": [
+    {
+      "children_system_s": 69.93685699999999,
+      "children_user_s": 2138.8501300000003,
+      "commands": 4788,
+      "commands_sha256": "99ccc954cb8e682fcbfb0702b1d64956016bd30328da13b561ac0c8905eda143",
+      "configure_ns": 14475345958,
+      "driver_sha256": "ed42a3dd35f4ed332e5645eab2031860dcb39e49fa488e386cce3d22e061655c",
+      "end": "2026-12-23T05:06:37+00:00",
+      "inventory": {
+        "aliases": 553,
+        "entries": 3563,
+        "missing": 0,
+        "sha256": "57282f5bd3569b15b71c4ed0c53bfcd56f181894292fd0b0c26ed7ccf1c4b832"
+      },
+      "jobs": 4,
+      "load_after": [
+        5.39111328125,
+        5.27587890625,
+        5.14697265625
+      ],
+      "load_before": [
+        5.42919921875,
+        5.13037109375,
+        5.02490234375
+      ],
+      "ninja_ns": 562353228833,
+      "ninja_rows": 4116,
+      "object_count": 2881,
+      "object_work_ms": 2164219,
+      "options": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DLLVM_ENABLE_PROJECTS=clang;lld",
+        "-DLLVM_TARGETS_TO_BUILD=AArch64;X86",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG",
+        "-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG",
+        "-DLLVM_ENABLE_ASSERTIONS=OFF",
+        "-DLLVM_INCLUDE_BENCHMARKS=OFF",
+        "-DLLVM_INCLUDE_EXAMPLES=OFF",
+        "-DLLVM_ENABLE_LIBXML2=OFF",
+        "-DLLVM_ENABLE_ZSTD=OFF",
+        "-DLLVM_ENABLE_ZLIB=OFF",
+        "-DLLVM_PARALLEL_LINK_JOBS=1",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DLLVM_ENABLE_WERROR=OFF",
+        "-DCLANG_ENABLE_STATIC_ANALYZER=ON",
+        "-DLLVM_ENABLE_BINDINGS=OFF",
+        "-DLLVM_CCACHE_BUILD=OFF"
+      ],
+      "products": {
+        "clang-23": "ed42a3dd35f4ed332e5645eab2031860dcb39e49fa488e386cce3d22e061655c",
+        "llc": "acc90ee0d6b1d45cf16a5aebc1b56bb859aae4b7e8bf37a17dffc341daf4756c",
+        "lld": "b24d464602734023576bfde5e9c985f670f77746525363228732bb86e404b011"
+      },
+      "source_date_epoch": 1767225600,
+      "stage": 1,
+      "start": "2026-12-23T04:57:15+00:00",
+      "status": 0,
+      "targets": [
+        "clang",
+        "llc",
+        "lld",
+        "clang-resource-headers"
+      ],
+      "version": "clang version 23.1.7"
+    },
+    {
+      "children_system_s": 86.688868,
+      "children_user_s": 2261.956185,
+      "commands": 4788,
+      "commands_sha256": "99ccc954cb8e682fcbfb0702b1d64956016bd30328da13b561ac0c8905eda143",
+      "configure_ns": 13941756375,
+      "driver_sha256": "bad3496ba0bbeb7415d0502bac3fc39e78dceb86661b51f0d69cb7bfbf0f2365",
+      "end": "2026-12-23T04:32:08+00:00",
+      "inventory": {
+        "aliases": 553,
+        "entries": 3563,
+        "missing": 0,
+        "sha256": "3f1940a314733cb12ff2d37ba52835dfb572783c0ba72a6753398ab21c15ab45"
+      },
+      "jobs": 4,
+      "load_after": [
+        17.9013671875,
+        9.5830078125,
+        6.16796875
+      ],
+      "load_before": [
+        2.24658203125,
+        2.9228515625,
+        3.39306640625
+      ],
+      "ninja_ns": 626610437083,
+      "ninja_rows": 4116,
+      "object_count": 2881,
+      "object_work_ms": 2356457,
+      "options": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DLLVM_ENABLE_PROJECTS=clang;lld",
+        "-DLLVM_TARGETS_TO_BUILD=AArch64;X86",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG",
+        "-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG",
+        "-DLLVM_ENABLE_ASSERTIONS=OFF",
+        "-DLLVM_INCLUDE_BENCHMARKS=OFF",
+        "-DLLVM_INCLUDE_EXAMPLES=OFF",
+        "-DLLVM_ENABLE_LIBXML2=OFF",
+        "-DLLVM_ENABLE_ZSTD=OFF",
+        "-DLLVM_ENABLE_ZLIB=OFF",
+        "-DLLVM_PARALLEL_LINK_JOBS=1",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DLLVM_ENABLE_WERROR=OFF",
+        "-DCLANG_ENABLE_STATIC_ANALYZER=ON",
+        "-DLLVM_ENABLE_BINDINGS=OFF",
+        "-DLLVM_CCACHE_BUILD=OFF"
+      ],
+      "products": {
+        "clang-23": "19d02e1343fca772beb83359f8b62ce8cbae0c149ff19a43ce9e95746c639650",
+        "llc": "22d00a6f55483798fffac6381ad1c4a34d255612ec3c3a977d9864669ff51b94",
+        "lld": "80cafc322dfccb31072c55f90f196f4f63339ba7100935b2010aefbd46c88b0b"
+      },
+      "source_date_epoch": 1767225600,
+      "stage": 2,
+      "start": "2026-12-23T04:21:42+00:00",
+      "status": 0,
+      "targets": [
+        "clang",
+        "llc",
+        "lld",
+        "clang-resource-headers"
+      ],
+      "version": "clang version 23.1.7"
+    },
+    {
+      "children_system_s": 70.448453,
+      "children_user_s": 2142.655992,
+      "commands": 4788,
+      "commands_sha256": "99ccc954cb8e682fcbfb0702b1d64956016bd30328da13b561ac0c8905eda143",
+      "configure_ns": 16232198791,
+      "driver_sha256": "19d02e1343fca772beb83359f8b62ce8cbae0c149ff19a43ce9e95746c639650",
+      "end": "2026-12-23T04:56:56+00:00",
+      "inventory": {
+        "aliases": 553,
+        "entries": 3563,
+        "missing": 0,
+        "sha256": "57282f5bd3569b15b71c4ed0c53bfcd56f181894292fd0b0c26ed7ccf1c4b832"
+      },
+      "jobs": 4,
+      "load_after": [
+        6.12939453125,
+        5.2412109375,
+        5.0615234375
+      ],
+      "load_before": [
+        2.15283203125,
+        3.59619140625,
+        4.7236328125
+      ],
+      "ninja_ns": 570945687625,
+      "ninja_rows": 4116,
+      "object_count": 2881,
+      "object_work_ms": 2192213,
+      "options": [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DLLVM_ENABLE_PROJECTS=clang;lld",
+        "-DLLVM_TARGETS_TO_BUILD=AArch64;X86",
+        "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG",
+        "-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG",
+        "-DLLVM_ENABLE_ASSERTIONS=OFF",
+        "-DLLVM_INCLUDE_BENCHMARKS=OFF",
+        "-DLLVM_INCLUDE_EXAMPLES=OFF",
+        "-DLLVM_ENABLE_LIBXML2=OFF",
+        "-DLLVM_ENABLE_ZSTD=OFF",
+        "-DLLVM_ENABLE_ZLIB=OFF",
+        "-DLLVM_PARALLEL_LINK_JOBS=1",
+        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+        "-DLLVM_ENABLE_WERROR=OFF",
+        "-DCLANG_ENABLE_STATIC_ANALYZER=ON",
+        "-DLLVM_ENABLE_BINDINGS=OFF",
+        "-DLLVM_CCACHE_BUILD=OFF"
+      ],
+      "products": {
+        "clang-23": "ed42a3dd35f4ed332e5645eab2031860dcb39e49fa488e386cce3d22e061655c",
+        "llc": "acc90ee0d6b1d45cf16a5aebc1b56bb859aae4b7e8bf37a17dffc341daf4756c",
+        "lld": "b24d464602734023576bfde5e9c985f670f77746525363228732bb86e404b011"
+      },
+      "source_date_epoch": 1767225600,
+      "stage": 3,
+      "start": "2026-12-23T04:47:25+00:00",
+      "status": 0,
+      "targets": [
+        "clang",
+        "llc",
+        "lld",
+        "clang-resource-headers"
+      ],
+      "version": "clang version 23.1.7"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clang 23.1.7 · Three complete builds</title>
+<style>
+:root{color-scheme:light dark;--ink:CanvasText;--paper:Canvas;--rule:color-mix(in srgb,var(--ink) 14%,var(--paper));--quiet:color-mix(in srgb,var(--ink) 70%,var(--paper));--one:light-dark(#475b73,#adc3db);--two:light-dark(#a15a13,#f6b970);--three:light-dark(#006958,#67dcbe);--focus:light-dark(#8534bf,#ebadff)}
+body{background:var(--paper);color:var(--ink);font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{max-width:980px;margin:auto;padding:clamp(16px,4vw,54px)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--quiet);letter-spacing:.07em;font-size:12px;text-transform:uppercase}
+h1{font-size:clamp(26px,4vw,40px);font-weight:630;letter-spacing:-.045em;line-height:1.18;margin:14px 0 10px}
+h2{font-size:19px;font-weight:600;margin:0 0 12px}
+p{margin:8px 0;color:var(--quiet)}
+strong{font-weight:650}
+section{border-top:1px solid var(--rule);margin-top:26px;padding-top:19px}
+.line{display:grid;grid-template-columns:158px 1fr 98px;align-items:center;gap:14px;margin-bottom:14px}
+.label{font-size:14px;font-weight:550}
+.sum{text-align:right;font-size:17px;font-weight:600}
+canvas{display:block;width:100%;height:52px;cursor:crosshair}
+.ticks{display:flex;justify-content:space-between;color:var(--quiet);font-size:12px}
+small{color:var(--quiet);font-size:13px}
+select{color:var(--ink);background:var(--paper);border:1px solid var(--quiet);border-radius:6px;box-sizing:border-box;font:inherit;font-size:16px;width:100%;padding:10px}
+#path{overflow-wrap:anywhere;margin:13px 0;font:13px/1.6 ui-monospace,monospace;color:var(--quiet)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:11px 5px}
+th{font-size:13px;font-weight:500;color:var(--quiet)}
+th:first-child,td:first-child{text-align:left}
+code{font-size:13px;overflow-wrap:anywhere}
+.match{color:var(--three)}
+.hash{display:grid;grid-template-columns:6em 1fr;gap:10px;padding:4px 0}
+summary{cursor:pointer}
+details{margin-top:18px}
+@media(max-width:640px){.line{grid-template-columns:1fr 100px;gap:2px 6px;margin-bottom:12px}.line canvas,.ticks{grid-area:2/1/3/3}.ticks{grid-row:1}.tickrow span{display:none}td,th{font-size:12px;padding:9px 1px}.hash{grid-template-columns:1fr}.sum{font-size:15px}}
+</style>
+<main id="clang-build-trace">
+<header>Clang 23.1.7 <span>Apple M4</span><span>Arm64 · 4 parallel jobs</span></header>
+<h1>Clang compiling Clang</h1>
+<p id="summary"></p>
+<section>
+<h2>Object compilation over elapsed build time</h2>
+<div id="rows"></div>
+<div class="line tickrow"><span></span><div class="ticks" id="axis"></div></div>
+<p id="note"></p>
+<small>Each stripe is a compiler job. Overlaps are packed into rows by start time, independent of CPU assignment. Gaps may contain other work. The end mark includes linking. Select a stripe to inspect its target.</small>
+</section>
+<section>
+<h2><label for="products">Inspect a build target</label></h2>
+<select id="products"></select>
+<div id="path"></div>
+<table><thead><tr><th>Round</th><th>Start</th><th>End</th><th>Duration</th><th>vs. first</th></tr></thead><tbody id="detail"></tbody></table>
+<details open><summary>SHA-256 or entry type</summary><div id="hashes"></div></details>
+</section>
+<section><h2>Reading the comparison</h2><p>The round labels identify compiler roles. Round one uses the stock seed. Round two uses the three scheduling levels to build a compiler from the same original sources. That output runs round three. All times are from one observation per role on a shared host. CMake configuration is excluded. Individual job durations overlap.</p></section>
+</main>
+<script type="application/json" id="measurements">@@BUILD_DATA@@</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('measurements').textContent);
+const el=id=>document.getElementById(id);
+const names=data.repeated?['Stock repeat','Earlier shaping','Reshaped compiler']:['Stock compiler','Shaping enabled','Reshaped compiler'];
+const colors=['--one','--two','--three'];
+const clock=t=>(t/1000).toFixed(3)+' s';
+const span=Math.ceil(Math.max(...data.wall)/60000)*60000;
+const list=el('products'), seen=data.firstLast, delta=data.wall[2]-data.wall[0];
+const prefix=delta<0?'less':delta>0?'more':'equal';
+el('summary').textContent=(delta===0?'The build times matched. ':'Round three used '+clock(Math.abs(delta))+' '+prefix+' time than round one. ')+seen.identical.toLocaleString('en-US')+' of '+seen.total.toLocaleString('en-US')+' distinct Ninja outputs matched. '+(seen.principal['clang-23']?'The Clang executables matched byte for byte.':'The Clang executables differ.');
+el('note').textContent=(data.repeated?'The fresh comparison ran round three, then round one. Round two is an older shared-host run. ':'')+'All clocks start at Ninja launch. Preparing the cross-file index took '+clock(data.index)+' separately.';
+const lanes=[], plots=[];
+const all=data.tasks.map((r,i)=>i), objects=all.filter(i=>data.tasks[i][0].endsWith('.o'));
+for(const i of all){const r=data.tasks[i];list.add(new Option(r[0],String(i)))}
+function add(parent,tag,text,klass){
+ const node=document.createElement(tag);if(klass)node.className=klass;node.textContent=text;parent.appendChild(node);return node;
+}
+for(let k=0;k<3;k++){
+ const start=1+2*k, stripes=[];
+ for(const i of objects.slice().sort((i,j)=>data.tasks[i][start]-data.tasks[j][start])){
+  const r=data.tasks[i],a=r[start],b=r[start+1];
+  let lane=stripes.find(s=>s[s.length-1].end<=a);
+  if(!lane){lane=[];stripes.push(lane)}
+  lane.push({a,end:b,i});
+ }
+ lanes.push(stripes);
+ const row=add(el('rows'),'div','','line');
+ add(row,'span',(k+1)+' · '+names[k],'label');
+ const plot=add(row,'canvas','');
+ plot.setAttribute('aria-label',names[k]+' object timing, '+clock(data.wall[k]));
+ plots.push(plot);
+ add(row,'span',clock(data.wall[k]),'sum');
+ plot.addEventListener('pointerup',e=>{
+  const box=plot.getBoundingClientRect(), at=span*(e.clientX-box.left)/box.width;
+  const lane=stripes[Math.floor((e.clientY-box.top)*stripes.length/box.height)];
+  const hit=lane&&lane.find(t=>t.a<=at&&t.end>=at);
+  if(hit){list.value=String(hit.i);choose()}
+ });
+}
+for(let t=0;t<=4;t++)add(el('axis'),'div',((span*t/4)/60000).toFixed(1)+' min');
+function draw(){
+ const theme=getComputedStyle(document.body);
+ const convert=variable=>{
+  const sample=document.createElement('span');sample.style.color='var('+variable+')';document.body.appendChild(sample);
+  const color=getComputedStyle(sample).color;sample.remove();return color;
+ };
+ const focus=convert('--focus'), ink=theme.color;
+ for(let k=0;k<3;k++){
+  const plot=plots[k],scale=Math.min(devicePixelRatio||1,2);
+  const w=plot.clientWidth,h=plot.clientHeight;
+  if(!w||!h)continue;
+  plot.width=Math.round(w*scale);plot.height=Math.round(h*scale);
+  const ctx=plot.getContext('2d');ctx.scale(scale,scale);
+  const step=h/lanes[k].length, color=convert(colors[k]);
+  ctx.fillStyle=color;
+  lanes[k].forEach((lane,j)=>lane.forEach((p,r)=>{
+   ctx.globalAlpha=r%2 ? .58 : .92;
+   ctx.fillRect(w*p.a/span,j*step+1,Math.max(.35,w*(p.end-p.a)/span),step-2);
+  }));
+  ctx.globalAlpha=1;ctx.fillStyle=ink;ctx.fillRect(Math.min(w-1,w*data.wall[k]/span),0,1,h);
+  const x=data.tasks[Number(list.value)], start=x[1+2*k], finish=x[2+2*k];
+  ctx.fillStyle=focus;ctx.fillRect(Math.min(w-2,w*start/span),0,Math.max(2,w*(finish-start)/span),h);
+ }
+}
+function choose(){
+ const r=data.tasks[Number(list.value)]; el('path').textContent=r[0];
+ const body=el('detail'), hashes=el('hashes');body.replaceChildren();hashes.replaceChildren();
+ for(let k=0;k<3;k++){
+  const row=add(body,'tr',''),a=r[1+k*2],b=r[2+k*2],digest=r[7+k]??r[7];
+  for(const text of ['R'+(k+1),clock(a),clock(b),clock(b-a)])add(row,'td',text);
+  const equal=digest===r[7],isHash=digest.length===64;
+  add(row,'td',k===0?'Base':isHash?(equal?'Same':'Changed'):digest,equal&&k&&isHash?'match':'');
+  const line=add(hashes,'div','','hash');add(line,'small','Round '+(k+1));add(line,'code',digest);
+ }
+ draw();
+}
+list.value=String(all.find(i=>data.tasks[i][0]==='bin/clang-23')??0);
+list.addEventListener('change',choose);
+new ResizeObserver(draw).observe(el('rows'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+choose();
+</script>
+</html>

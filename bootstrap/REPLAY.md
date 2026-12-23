@@ -1,0 +1,83 @@
+# Reproduce on an isolated Apple Arm64 worker
+
+Use an existing trusted LLVM 23.1.7 release source tree with LLVM, Clang, LLD and CMake sources. Use a matching stock static Ninja build with all original object files, archives, compiler, PCHs and the compile database. No source download is needed by this experiment. The private compiler builder reuses compiler and linker commands. Never point it at an untrusted build database.
+
+Set `SRC` to the source root containing `llvm/`. Set `STOCK` to the original stock build root containing `bin/clang-23`, `lib/clang/23` and the static archives. Set `CORE` to [stx_priroda b25e054](https://github.com/malkuth-software/stx_priroda/tree/b25e0547d30de4a01845237cc17f18ad8b1fb40b). Use absolute paths. Use CMake, Ninja, Python 3.11 or later and matching LLVM 23 tools first on PATH. Keep the scratch and temporary directories on a volume with room for three clean LLVM/Clang trees. The Neo is for editing and coordination only.
+
+The stock build used the release flags in [rounds.py](tools/rounds.py). It was built from the unedited source tree in a separate directory. The dependency flags request the Clang and LLD projects, AArch64 and X86 targets, static analyzer, release mode and disabled assertions, with XML, zlib, zstd, benchmarks, examples, bindings and ccache excluded. See the script for the exact command. No existing compiler is overwritten.
+
+## Prepare private tools
+
+Start in this directory, with a fresh scratch directory. Use a trusted original compiler from the same LLVM release to build the helpers. On the measured host the installed LLVM shared library is `libLLVM-23`.
+
+```sh
+set -eu
+export PYTHONDONTWRITEBYTECODE=1
+mkdir private
+mkdir private/tmp
+export TMPDIR="$PWD/private/tmp"
+cmake -S "$CORE" -B private/engine -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release
+cmake --build private/engine -j 1 --target stx_priroda_dispatch
+lib="$(llvm-config --libdir)"
+clang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wshadow -Wconversion -pedantic -fno-rtti \
+  -isystem "$(llvm-config --includedir)" llvm/network.cpp llvm/collect.cpp \
+  -L"$lib" "-Wl,-rpath,$lib" -lLLVM-23 -o private/indexer
+python3 -B tools/compiler.py "$STOCK" "$PWD/../scheduler" "$CORE" private/engine private/shaper
+```
+
+The builder derives temporary versions of two compiler files in its own workspace. The optimization-pipeline hook runs after the ordinary IR optimizations. The pre-allocation hook connects block demand to the live ready queue. These temporary versions are used to construct the private round-two driver only. All three rounds use the same unmodified input source tree.
+
+## Timed work
+
+Run these serially. Use the same process priority for all three builds. The individual run records include configure and Ninja times. The collector time is charged to the optimizing round. The comparison script processes completed products only.
+
+```sh
+nice -n 5 python3 -B tools/rounds.py 1 "$SRC" "$STOCK" private
+nice -n 5 python3 -B tools/index.py private/indexer private
+nice -n 5 python3 -B tools/rounds.py 2 "$SRC" "$STOCK" private --candidate private/shaper/clang-23
+nice -n 5 python3 -B tools/rounds.py 3 "$SRC" "$STOCK" private
+python3 -B tools/products.py private private/results
+```
+
+The first two output trees remain separate. Round three accepts only the saved round-two product as the driver. A failed round cannot be resumed as a clean timing. Preserve its log and restart that round from an empty tree. If any input or measurement setting changes, treat it as a different experiment.
+
+Inspect `private/results` and the private difference lists. `first-last-differences.json` contains the exact relative output names that differ. `first-middle-differences.json` describes which outputs the intervention changed. The decisive comparison is the first against the last. Do not infer any speedup from the number of changed objects.
+
+## Restarting the interrupted pair
+
+The measurements in this directory followed an interruption. On the worker the completed first and second builds were preserved, and the interrupted third build's stop record and partial tree were still present. In that specific state, the following driver archives the partial tree and runs only the requested pair. A fresh checkout can instead use the normal three-round sequence above.
+
+```sh
+python3 -B tools/replay_pair.py "$SRC" "$STOCK" private
+python3 -B tools/products.py private private/results
+python3 -B tools/ledger.py private private/targets.csv
+python3 -B tools/verify.py private/results --ledger private/targets.csv
+python3 -B tools/timeline.py private/results private/targets.csv private/timeline.html
+```
+
+Round three runs first, using the compiler built in the existing round two. The driver then preserves the earlier stock run in `private/previous-pair` and runs a fresh stock build. If it finds an unrelated compiler before the second launch it stops. Use `--stock-only` after the worker clears in that case. No historical stock timing is substituted for the new control. The timestamps in the build records use UTC. Process samples use the M4's local offset.
+
+## Focused checks
+
+[tests/network.cpp](tests/network.cpp) exercises depth, cycles, repeated edges, saturating arithmetic, an exact-name collision check and malformed offsets. [tests/ir.cpp](tests/ir.cpp) reads [a control module](tests/kernel.ll), runs the same IR levels and verifies the result. [tests/check.cpp](tests/check.cpp) checks its behavior on overlapping and disjoint inputs, recursion and atomic/volatile ordering. The portable checks were run on the Linux x86-64 worker with LLVM 21.1.8 in release and under ASan and UBSan with leak detection. Build the engine with matching sanitizer options when enabling them.
+
+```sh
+cxx=clang++
+inc="$(llvm-config --includedir)"
+lib="$(llvm-config --libdir)"
+"$cxx" -std=c++20 -O2 -Illvm tests/network.cpp llvm/network.cpp -o private/check-network
+private/check-network
+"$cxx" -std=c++20 -O2 -fno-rtti -Illvm -I"$CORE/include" -isystem "$inc" \
+  llvm/network.cpp llvm/windows.cpp llvm/shaper.cpp tests/ir.cpp \
+  private/engine/libstx_priroda_dispatch.a private/engine/libstx_priroda.a \
+  -L"$lib" -lLLVM-21 -o private/check-ir
+mkdir private/test-records
+python3 -B -c "import struct,pathlib; pathlib.Path('private/empty.bin').write_bytes(struct.pack('<QQQ',0x535458424f4f5401,1,80)+bytes(56))"
+STX_SHAPING=on STX_NESTED="$PWD/private/empty.bin" STX_SHAPE_STATS="$PWD/private/test-records" \
+  private/check-ir tests/kernel.ll > private/changed.ll
+"$cxx" -O2 -Wno-override-module -c private/changed.ll -o private/changed.o
+"$cxx" -std=c++20 -O2 tests/check.cpp private/changed.o -o private/check-answers
+private/check-answers
+```
+
+Use a fresh scratch prefix for test runs on different hosts. Keep raw indexes, compiler binaries, traces, paths and upstream sources private. The published results use only aggregate counters, the tool versions, relative product names and digests.

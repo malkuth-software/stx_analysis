@@ -1,0 +1,105 @@
+{
+  "first_to_last": {
+    "bin_directory": {
+      "clang": true,
+      "clang++": true,
+      "clang-23": true,
+      "clang-cl": true,
+      "clang-cpp": true,
+      "clang-tblgen": true,
+      "ld.lld": true,
+      "ld64.lld": true,
+      "llc": true,
+      "lld": true,
+      "lld-link": true,
+      "llvm-lit": true,
+      "llvm-min-tblgen": true,
+      "llvm-tblgen": true,
+      "wasm-ld": true
+    },
+    "compared_by_type": {
+      "header": 320,
+      "include": 222,
+      "json": 2,
+      "library": 117,
+      "module_map": 1,
+      "object": 2881,
+      "other": 7,
+      "precompiled_header": 5,
+      "template": 1,
+      "tools": 7
+    },
+    "different": 0,
+    "different_by_type": {},
+    "direct_identical_by_type": {
+      "header": 320,
+      "include": 222,
+      "json": 2,
+      "library": 117,
+      "module_map": 1,
+      "object": 2881,
+      "other": 7,
+      "precompiled_header": 5,
+      "template": 1,
+      "tools": 7
+    },
+    "identical": 3563,
+    "identical_by_type": {
+      "header": 320,
+      "include": 222,
+      "json": 2,
+      "library": 117,
+      "module_map": 1,
+      "object": 2881,
+      "other": 7,
+      "precompiled_header": 5,
+      "template": 1,
+      "tools": 7
+    },
+    "principal": {
+      "clang-23": true,
+      "llc": true,
+      "lld": true
+    },
+    "total": 3563
+  },
+  "first_to_middle": {
+    "compared_by_type": {
+      "header": 320,
+      "include": 222,
+      "json": 2,
+      "library": 117,
+      "module_map": 1,
+      "object": 2881,
+      "other": 7,
+      "precompiled_header": 5,
+      "template": 1,
+      "tools": 7
+    },
+    "different": 2915,
+    "different_by_type": {
+      "library": 114,
+      "object": 2795,
+      "tools": 6
+    },
+    "identical": 648,
+    "identical_by_type": {
+      "header": 320,
+      "include": 222,
+      "json": 2,
+      "library": 3,
+      "module_map": 1,
+      "object": 86,
+      "other": 7,
+      "precompiled_header": 5,
+      "template": 1,
+      "tools": 1
+    },
+    "principal": {
+      "clang-23": false,
+      "llc": false,
+      "lld": false
+    },
+    "total": 3563
+  }
+}
